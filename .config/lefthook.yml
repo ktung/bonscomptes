@@ -1,5 +1,9 @@
 pre-commit:
   commands:
     format:
-      run: pnpm run format
+      run: pnpx prettier --write .
+      stage_fixed: true
+    lintfix:
+      glob: '*.{js,ts,svelte}'
+      run: pnpx eslint --fix {staged_files}
       stage_fixed: true
