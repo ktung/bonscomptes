@@ -7,3 +7,8 @@ pre-commit:
       glob: '*.{js,ts,svelte}'
       run: pnpx eslint --fix {staged_files}
       stage_fixed: true
+    test:
+      run: pnpm test
+      skip:
+        - merge
+        - rebase
