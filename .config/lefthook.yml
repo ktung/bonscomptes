@@ -5,7 +5,7 @@ pre-commit:
       run: pnpx prettier --write .
       stage_fixed: true
     lintfix:
-      glob: '*.{js,ts,svelte}'
+      glob: "*.{js,ts,svelte}"
       run: pnpx eslint --fix {staged_files}
       stage_fixed: true
     prisma format:
