@@ -11,6 +11,22 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+model Group {
+  id           String        @id
+  name         String
+  description  String?
+  createdAt    DateTime      @default(now())
+  deletionDate DateTime
+  participants Participant[]
+}
+
+model Participant {
+  id      String @id
+  name    String
+  group   Group  @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  groupId String
+}
+
 model User {
   id    Int     @id @default(autoincrement())
   email String  @unique

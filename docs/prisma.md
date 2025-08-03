@@ -4,12 +4,6 @@ https://www.prisma.io/docs/orm/reference/prisma-cli-reference
 # Generate prisma types based on schema.prisma file
 pnpx prisma generate --no-engine
 
-# Validates the Prisma Schema Language of the Prisma schema file.
-pnpx prisma validate
-
-# Formats the Prisma schema file, which includes validating, formatting, and persisting the schema.
-pnpx prisma format
-
 # Start local
 pnpx prisma dev
 

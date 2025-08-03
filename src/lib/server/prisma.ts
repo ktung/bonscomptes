@@ -1,9 +1,9 @@
 import { PrismaClient } from "../../generated/prisma/client.js";
-import { env } from "$env/dynamic/private";
+import { DATABASE_URL } from "$env/static/private";
 import { withAccelerate } from "@prisma/extension-accelerate";
 
 const prisma = new PrismaClient({
-  datasourceUrl: env.DATABASE_URL
+  datasourceUrl: DATABASE_URL
 }).$extends(withAccelerate());
 
 export default prisma;
