@@ -2,13 +2,9 @@
 import prisma from "$lib/server/prisma";
 
 export async function load() {
-  const users = await prisma.user.findMany({
-    include: {
-      posts: true
-    }
-  });
+  const groups = await prisma.group.findMany();
 
   return {
-    users
+    groups
   };
 }

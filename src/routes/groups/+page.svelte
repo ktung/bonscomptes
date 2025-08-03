@@ -5,11 +5,6 @@
 
 <h1>SvelteKit + Prisma</h1>
 
-{#each data.users as user (user.id)}
-  <h2>{user.name}</h2>
-  {#each user.posts as post (post.id)}
-    <ul>
-      <li><a href={post.content}>{post.title}</a></li>
-    </ul>
-  {/each}
+{#each data.groups as group (group.id)}
+  <a href="/groups/{group.id}">{group.id}</a>
 {/each}
