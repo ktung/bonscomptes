@@ -8,6 +8,10 @@ export const load: PageServerLoad = async ({ params }) => {
   const group = await prisma.group.findUnique({
     where: {
       id: groupId
+    },
+    include: {
+      participants: true,
+      expenses: true
     }
   });
   if (!group) {
@@ -15,6 +19,15 @@ export const load: PageServerLoad = async ({ params }) => {
   }
 
   return {
-    group
+    group: {
+      id: group.id,
+      name: group.name,
+      participants: group.participants,
+      expenses: group.expenses.map((expense) => ({
+        id: expense.id,
+        name: expense.name,
+        amount: (expense.amount / 100).toFixed(2)
+      }))
+    }
   };
 };

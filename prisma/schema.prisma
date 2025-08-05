@@ -18,13 +18,26 @@ model Group {
   createdAt    DateTime      @default(now())
   deletionDate DateTime
   participants Participant[]
+  expenses     Expense[]
 }
 
 model Participant {
-  id      String @id
-  name    String
-  group   Group  @relation(fields: [groupId], references: [id], onDelete: Cascade)
-  groupId String
+  id             String    @id
+  name           String
+  group          Group     @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  groupId        String
+  expensesPaidBy Expense[]
+}
+
+model Expense {
+  id          String      @id
+  name        String
+  amount      Int
+  expenseDate DateTime    @default(now())
+  group       Group       @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  groupId     String
+  paidBy      Participant @relation(fields: [paidById], references: [id], onDelete: Cascade)
+  paidById    String
 }
 
 model User {
