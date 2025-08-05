@@ -3,6 +3,7 @@ name: CI
 on:
   push:
   pull_request:
+  workflow_dispatch:
 
 jobs:
   hello:
@@ -24,8 +25,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
-          cache: 'pnpm'
-          cache-dependency-path: '**/pnpm-lock.yaml'
+          cache: "pnpm"
+          cache-dependency-path: "**/pnpm-lock.yaml"
 
       - name: Install dependencies
         run: |
@@ -37,8 +38,12 @@ jobs:
         run: pnpm run lint
       - name: Build
         run: pnpm run build
+        env:
+          DATABASE_URL: "prisma+postgres://localhost"
       - name: Test
         run: pnpm run test
+        env:
+          DATABASE_URL: "prisma+postgres://localhost"
 
       - name: Check outdated
         run: |
@@ -58,7 +63,7 @@ jobs:
       - id: metadata
         uses: dependabot/fetch-metadata@v2
         with:
-          github-token: '${{ secrets.GITHUB_TOKEN }}'
+          github-token: "${{ secrets.GITHUB_TOKEN }}"
       - run: |
           gh pr review --approve "$PR_URL"
           gh pr merge --squash --auto "$PR_URL"
