@@ -2,27 +2,14 @@
   import { Github } from "@lucide/svelte";
 </script>
 
-<footer>
-  <a href="https://github.com/ktung/bonscomptes" target="_blank"><Github /></a>
+<footer class="footer sm:footer-horizontal bg-neutral text-neutral-content items-center p-4">
+  <aside class="grid-flow-col items-center">
+    <p>BonsComptes</p>
+  </aside>
+  <nav class="grid-flow-col gap-4 md:place-self-center md:justify-self-end">
+    <a href="https://github.com/ktung/bonscomptes" target="_blank"><Github /></a>
+  </nav>
 </footer>
 
 <style>
-  footer {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    padding: 12px;
-    border-top: 1px solid black;
-  }
-
-  footer a {
-    font-weight: bold;
-  }
-
-  @media (min-width: 480px) {
-    footer {
-      padding: 12px 0;
-    }
-  }
 </style>
