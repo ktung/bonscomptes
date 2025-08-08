@@ -10,9 +10,13 @@
   }
 </script>
 
-<select bind:value={locale} onchange={onChangeLocale} aria-label="Language preference:">
-  <option value="en">🇬🇧 English</option>
+<select
+  class="select"
+  bind:value={locale}
+  onchange={onChangeLocale}
+  aria-label="Language preference:">
   <option value="fr">🇫🇷 Français</option>
+  <option value="en">🇬🇧 English</option>
 </select>
 
 <style>

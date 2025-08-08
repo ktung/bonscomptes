@@ -9,7 +9,7 @@
 <div class="app">
   <Header />
 
-  <main>
+  <main class="bg-base-200 p-4">
     {@render children()}
   </main>
 
@@ -18,19 +18,12 @@
 
 <style>
   .app {
+    min-height: 100vh;
     display: flex;
     flex-direction: column;
-    min-height: 100vh;
   }
 
   main {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    padding: 1rem;
-    width: 100%;
-    max-width: 64rem;
-    margin: 0 auto;
-    box-sizing: border-box;
+    flex-grow: 1;
   }
 </style>
