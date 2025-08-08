@@ -1,7 +1,7 @@
 import { os } from "@orpc/server";
+import { randomId } from "$lib/utils/randomid";
 import { z } from "zod";
 import prisma from "../prisma";
-import { randomId } from "$lib/utils/randomid";
 
 export const listExpenses = os.handler(() => {
   return {

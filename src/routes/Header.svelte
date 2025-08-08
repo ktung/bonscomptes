@@ -1,7 +1,7 @@
 <script lang="ts">
+  import { Moon, Sun } from "@lucide/svelte";
   import LanguageSelector from "$lib/components/language-selector.svelte";
   import { getTheme, toggleTheme } from "$lib/theme.svelte";
-  import { Moon, Sun } from "@lucide/svelte";
 </script>
 
 <header class="navbar bg-base-100 shadow-sm">

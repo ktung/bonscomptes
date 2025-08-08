@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
   import { confetti } from "@neoconfetti/svelte";
-  import type { ActionData, PageData } from "./$types";
+  import { enhance } from "$app/forms";
   import { MediaQuery } from "svelte/reactivity";
+  import type { ActionData, PageData } from "./$types";
 
   interface Props {
     data: PageData;

@@ -1,7 +1,7 @@
 <script lang="ts">
+  import { Trash2 } from "@lucide/svelte";
   import { applyAction, enhance } from "$app/forms";
   import { goto } from "$app/navigation";
-  import { Trash2 } from "@lucide/svelte";
 
   let isLoading = $state(false);
 
