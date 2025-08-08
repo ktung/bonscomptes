@@ -23,43 +23,92 @@
   <title>Create group</title>
 </svelte:head>
 
-<div>Create a new group</div>
+<div class="container">
+  <h1>Create a new group</h1>
 
-<form
-  method="POST"
-  aria-busy={isLoading}
-  use:enhance={() => {
-    isLoading = true;
-    return async ({ result }) => {
-      isLoading = false;
-      if (result.type === "redirect") {
-        goto(result.location);
-      } else {
-        await applyAction(result);
-      }
-    };
-  }}>
-  <div>
-    <label for="name">Group Name</label>
-    <input type="text" id="name" name="name" required />
-  </div>
+  <form
+    method="POST"
+    aria-busy={isLoading}
+    use:enhance={() => {
+      isLoading = true;
+      return async ({ result }) => {
+        isLoading = false;
+        if (result.type === "redirect") {
+          goto(result.location);
+        } else {
+          await applyAction(result);
+        }
+      };
+    }}>
+    <fieldset class="fieldset bg-base-200 border-base-300 rounded-box w-xs border p-4">
+      <!-- <legend class="fieldset-legend">Login</legend> -->
 
-  <div>
-    <label for="description">Description</label>
-    <input type="text" id="description" name="description" />
-  </div>
+      <label class="label" for="name">Group Name <span class="text-error">*</span></label>
+      <input class="input" type="text" id="name" name="name" placeholder="Group name" required />
 
-  <div>
-    <label for="participants">Participants</label>
-    {#each participants, i}
+      <label class="label" for="description">Description</label>
+      <input
+        class="input"
+        type="text"
+        id="description"
+        name="description"
+        placeholder="Description" />
+
       <div>
-        <input type="text" name="participants" bind:value={participants[i]} required />
-        <button onclick={(ev) => removeParticipant(ev, i)}><Trash2 /></button>
+        <label for="participants">Participants</label>
+        {#each participants, i}
+          <div class="join">
+            <div>
+              <label class="input validator join-item">
+                <svg
+                  class="h-[1em] opacity-50"
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24">
+                  <g
+                    stroke-linejoin="round"
+                    stroke-linecap="round"
+                    stroke-width="2.5"
+                    fill="none"
+                    stroke="currentColor">
+                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                  </g>
+                </svg>
+                <input
+                  type="text"
+                  name="participants"
+                  bind:value={participants[i]}
+                  required
+                  placeholder="Username"
+                  pattern="[A-Za-z][A-Za-z0-9\-]*"
+                  minlength="3"
+                  maxlength="30"
+                  title="Only letters, numbers or dash" />
+              </label>
+              <p class="validator-hint">Must be 3 to 30 characters</p>
+            </div>
+            <button
+              class="btn btn-neutral"
+              onclick={(ev) => removeParticipant(ev, i)}
+              disabled={participants.length <= 1}><Trash2 /></button>
+          </div>
+        {/each}
+
+        <button class="btn btn-secondary" onclick={addParticipant}>Add more participant</button>
       </div>
-    {/each}
 
-    <button onclick={addParticipant}>Add more participant</button>
-  </div>
+      <button class="btn btn-neutral mt-4" type="submit">Create Group</button>
+    </fieldset>
+  </form>
+</div>
 
-  <button type="submit">Create Group</button>
-</form>
+<style>
+  .container {
+    width: fit-content;
+    margin-inline: auto;
+  }
+
+  h1 {
+    text-align: center;
+  }
+</style>
