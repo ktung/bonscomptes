@@ -1,7 +1,7 @@
-import { RPCHandler } from "@orpc/server/fetch";
-import type { RequestHandler } from "./$types";
 import { onError } from "@orpc/server";
+import { RPCHandler } from "@orpc/server/fetch";
 import { rpcRouter } from "$lib/server/router";
+import type { RequestHandler } from "./$types";
 
 const handler = new RPCHandler(rpcRouter, {
   interceptors: [
