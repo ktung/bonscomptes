@@ -44,6 +44,8 @@
 </div>
 
 <style>
+  @import "../../../css/sverdle.css";
+
   span {
     display: inline-flex;
     justify-content: center;

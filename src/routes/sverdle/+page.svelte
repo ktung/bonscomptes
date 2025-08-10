@@ -193,6 +193,33 @@
 {/if}
 
 <style>
+  @import "../../css/sverdle.css";
+
+  h2 {
+    font-weight: 400;
+    font-size: 1rem;
+  }
+  input,
+  button {
+    font-size: inherit;
+    font-family: inherit;
+  }
+  button:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  .visually-hidden {
+    border: 0;
+    clip: rect(0 0 0 0);
+    height: auto;
+    margin: 0;
+    overflow: hidden;
+    padding: 0;
+    position: absolute;
+    width: 1px;
+    white-space: nowrap;
+  }
+
   form {
     width: 100%;
     height: 100%;
