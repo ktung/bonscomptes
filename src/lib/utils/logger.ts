@@ -5,5 +5,10 @@ export const logger = {
     if (dev) {
       console.log(message, optionalParams);
     }
+  },
+  error: (message?: unknown, ...optionalParams: unknown[]) => {
+    if (dev) {
+      console.error(message, optionalParams);
+    }
   }
 };
