@@ -21,8 +21,8 @@ importers:
         specifier: ^2.2.2
         version: 2.2.2(svelte@5.38.0)
       '@orpc/client':
-        specifier: ^1.7.11
-        version: 1.7.11
+        specifier: ^1.8.0
+        version: 1.8.0
       '@orpc/server':
         specifier: ^1.7.11
         version: 1.7.11(ws@8.18.3)
@@ -503,6 +503,9 @@ packages:
   '@orpc/client@1.7.11':
     resolution: {integrity: sha512-lY0sLyuOnkq4R5Ly8SA+s+/SGnnRUPGQ1HYUM7xLPk9+eO0o4w+cAlT7OzfiVBJGfIBZV4rEBKd5N9xFn2txFA==}
 
+  '@orpc/client@1.8.0':
+    resolution: {integrity: sha512-SkiAxjOS1rHAUomYRjINfINelk01XoWoswmhByKkPVIebQTEB36BNYbY+z+Y8ZbZkG6dz52OfUCL4ar0lPG9FQ==}
+
   '@orpc/contract@1.7.11':
     resolution: {integrity: sha512-pvAht1JFlWND9zzWipDZaqxfI9/TCTtuWjzjUq4BjIm2Wk/QVXgVAyMrcz3YiOhSQ0FhBRiEe6AYkNLeaYJW4w==}
 
@@ -520,11 +523,22 @@ packages:
   '@orpc/shared@1.7.11':
     resolution: {integrity: sha512-7kNNSlC+McDpqGLLDnNubUqcxmxiHNPY5aBoAGQPgswUW1ycgGtGIo2h+1vSs7HFA6RcKqrp6s6EtbyxPac0qg==}
 
+  '@orpc/shared@1.8.0':
+    resolution: {integrity: sha512-QG1cjLU5BeNJLFpBeFl1uQm7FyrQaJYIh7Xpq7XuX73XxMTJ0SdF+1xsKInUbgBYEj8toDL7XCjftzu3hFsHIA==}
+    peerDependencies:
+      '@opentelemetry/api': '>=1.9.0'
+    peerDependenciesMeta:
+      '@opentelemetry/api':
+        optional: true
+
   '@orpc/standard-server-aws-lambda@1.7.11':
     resolution: {integrity: sha512-13KaR2wiSMeIQr1/FJ5mvO3XAMSwwwRQ4/bVuecc7idVT5YYU++weaYzmu0ly/NnzcJl2YrR2ajkG+YG4Osb5w==}
 
   '@orpc/standard-server-fetch@1.7.11':
     resolution: {integrity: sha512-DVMM7gL+BEJ9/pgEENnJbXuOqbr1X8wum/eaPJqSBuZupZHNanYV/lw1PxulzFnA7SmBUjKMpglm0kwGv7gavA==}
+
+  '@orpc/standard-server-fetch@1.8.0':
+    resolution: {integrity: sha512-/UokxhvjaU3RvT/4t6ExXpp6yADiimIePau5XEVSMiXbkvn5CXIAciM20m+z4rRM90zNuKtsnFPO5hJo/6zCeA==}
 
   '@orpc/standard-server-node@1.7.11':
     resolution: {integrity: sha512-9iwxMJse/u2vQK9h6kjyyXIqQFG37nH3JBsph4IF20TM6FGZx/hr4Ev42KQdwzCbQNX7NymM54N8S48zwlfmxg==}
@@ -532,8 +546,14 @@ packages:
   '@orpc/standard-server-peer@1.7.11':
     resolution: {integrity: sha512-Rb9+ADnloA97T9tFmYQ95DXPyMD+SxMIk6ZTHY4CvgsfjjCgQIMVXEWXMm2CtD8804cTolqe9K8BCC5gHozjpg==}
 
+  '@orpc/standard-server-peer@1.8.0':
+    resolution: {integrity: sha512-pBkXu20nyphMu0cvWFIr2v+4diLJEnO6f1Fi8CHfo+mcdVL3sVm8ZwAuAohSYju9c78BoJxNFxPO8uzE6Ogl+w==}
+
   '@orpc/standard-server@1.7.11':
     resolution: {integrity: sha512-GtsULSGWZihi8t35JANDXLMDSzfIIMoWYcDMNMNtsfXOzUrCCexdz5FtaI5mZBc0U/Gf0zfsany/PJGgFZDkuQ==}
+
+  '@orpc/standard-server@1.8.0':
+    resolution: {integrity: sha512-GSrCKUuE8UgNZwUlOCViM57bkapCSf32Yym7EbuqiToF5RZpgY1wLAHhEw1Dqe6QyQdpYcwC7xd19T1Ay4SH1Q==}
 
   '@pkgjs/parseargs@0.11.0':
     resolution: {integrity: sha512-+1VkjdD0QBLPodGrJUeqarH8VAIvQODIbwh9XpP5Syisf7YoQgsJKPNFoqqLQlu+VQ/tVSshMR6loPMn8U+dPg==}
@@ -2868,6 +2888,15 @@ snapshots:
       '@orpc/standard-server-fetch': 1.7.11
       '@orpc/standard-server-peer': 1.7.11
 
+  '@orpc/client@1.8.0':
+    dependencies:
+      '@orpc/shared': 1.8.0
+      '@orpc/standard-server': 1.8.0
+      '@orpc/standard-server-fetch': 1.8.0
+      '@orpc/standard-server-peer': 1.8.0
+    transitivePeerDependencies:
+      - '@opentelemetry/api'
+
   '@orpc/contract@1.7.11':
     dependencies:
       '@orpc/client': 1.7.11
@@ -2894,6 +2923,11 @@ snapshots:
       radash: 12.1.1
       type-fest: 4.41.0
 
+  '@orpc/shared@1.8.0':
+    dependencies:
+      radash: 12.1.1
+      type-fest: 4.41.0
+
   '@orpc/standard-server-aws-lambda@1.7.11':
     dependencies:
       '@orpc/shared': 1.7.11
@@ -2906,6 +2940,13 @@ snapshots:
       '@orpc/shared': 1.7.11
       '@orpc/standard-server': 1.7.11
 
+  '@orpc/standard-server-fetch@1.8.0':
+    dependencies:
+      '@orpc/shared': 1.8.0
+      '@orpc/standard-server': 1.8.0
+    transitivePeerDependencies:
+      - '@opentelemetry/api'
+
   '@orpc/standard-server-node@1.7.11':
     dependencies:
       '@orpc/shared': 1.7.11
@@ -2917,9 +2958,22 @@ snapshots:
       '@orpc/shared': 1.7.11
       '@orpc/standard-server': 1.7.11
 
+  '@orpc/standard-server-peer@1.8.0':
+    dependencies:
+      '@orpc/shared': 1.8.0
+      '@orpc/standard-server': 1.8.0
+    transitivePeerDependencies:
+      - '@opentelemetry/api'
+
   '@orpc/standard-server@1.7.11':
     dependencies:
       '@orpc/shared': 1.7.11
+
+  '@orpc/standard-server@1.8.0':
+    dependencies:
+      '@orpc/shared': 1.8.0
+    transitivePeerDependencies:
+      - '@opentelemetry/api'
 
   '@pkgjs/parseargs@0.11.0':
     optional: true
