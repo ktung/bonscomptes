@@ -2,10 +2,17 @@
   import { Trash2 } from "@lucide/svelte";
   import { applyAction, enhance } from "$app/forms";
   import { goto } from "$app/navigation";
+  import type { Snapshot } from "./$types";
 
   let isLoading = $state(false);
 
   let participants: string[] = $state([""]);
+
+  let groupName = $state("");
+  export const snapshot: Snapshot<string> = {
+    capture: () => groupName,
+    restore: (value) => (groupName = value)
+  };
 
   function removeParticipant(ev: MouseEvent, index: number) {
     ev.preventDefault();
@@ -41,10 +48,15 @@
       };
     }}>
     <fieldset class="fieldset bg-base-200 border-base-300 rounded-box w-xs border p-4">
-      <!-- <legend class="fieldset-legend">Login</legend> -->
-
       <label class="label" for="name">Group Name <span class="text-error">*</span></label>
-      <input class="input" type="text" id="name" name="name" placeholder="Group name" required />
+      <input
+        class="input"
+        type="text"
+        id="name"
+        name="name"
+        placeholder="Group name"
+        bind:value={groupName}
+        required />
 
       <label class="label" for="description">Description</label>
       <input
