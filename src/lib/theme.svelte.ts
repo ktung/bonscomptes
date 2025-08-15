@@ -8,12 +8,12 @@ $effect.root(() => {
       localStorage.setItem("theme", theme);
 
       if (!document.startViewTransition) {
-        document.documentElement.setAttribute("data-theme", theme);
+        document.documentElement.dataset.theme = theme;
         return;
       }
 
       document.startViewTransition(() => {
-        document.documentElement.setAttribute("data-theme", theme);
+        document.documentElement.dataset.theme = theme;
       });
     }
   });
