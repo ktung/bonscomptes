@@ -6,7 +6,20 @@ const config = {
   // Consult https://svelte.dev/docs/kit/integrations
   // for more information about preprocessors
   preprocess: vitePreprocess(),
-  kit: { adapter: adapter() }
+  kit: {
+    adapter: adapter(),
+    // TODO https://svelte.dev/docs/kit/configuration#csp
+    csp: {
+      directives: {
+        "script-src": ["self"]
+      },
+      // must be specified with either the `report-uri` or `report-to` directives, or both
+      reportOnly: {
+        "script-src": ["self"],
+        "report-uri": ["/"]
+      }
+    }
+  }
 };
 
 export default config;
