@@ -51,3 +51,39 @@ export const mockGroupData = {
     ]
   }
 };
+
+export const mockBalances = [
+  {
+    id: 1,
+    user: "toto",
+    balance: -500
+  },
+  {
+    id: 2,
+    user: "Tata",
+    balance: 200
+  },
+  {
+    id: 3,
+    user: "Bob",
+    balance: 300
+  }
+];
+
+export const mockReimbursments = [
+  {
+    id: 1,
+    user: "toto",
+    balance: -500
+  },
+  {
+    id: 2,
+    user: "Tata",
+    balance: 200
+  },
+  {
+    id: 3,
+    user: "Bob",
+    balance: 300
+  }
+];
