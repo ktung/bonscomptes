@@ -14,9 +14,12 @@
     <div class="card bg-base-100 card-border border-base-300 w-full p-4">No ads, no limitation</div>
     <div class="card bg-base-100 card-border border-base-300 w-full p-4">Auto delete data</div>
     <div class="card bg-base-100 card-border border-base-300 w-full p-4">No account</div>
+    <div class="card bg-base-100 card-border border-base-300 w-full p-4">Multi currency</div>
     <div class="card bg-base-100 card-border border-base-300 w-full p-4">
       Web responsible, compatible with mobile (mobile first design)
     </div>
+    <div class="card bg-base-100 card-border border-base-300 w-full p-4">Ajout pieces jointes</div>
+    <div class="card bg-base-100 card-border border-base-300 w-full p-4">Export CSV</div>
   </div>
 </section>
 
