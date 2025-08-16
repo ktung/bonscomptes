@@ -4,5 +4,5 @@ import type { PageServerLoad } from "./$types";
 export const load: PageServerLoad = async ({ params }) => {
   const groupId = params.groupId;
 
-  redirect(303, `/groups/${groupId}/expenses`);
+  throw redirect(303, `/groups/${groupId}/expenses`);
 };

@@ -6,7 +6,7 @@
 
   let isLoading = $state(false);
 
-  let participants: string[] = $state([""]);
+  let participants: string[] = $state(["", ""]);
 
   let groupName = $state("");
   export const snapshot: Snapshot<string> = {
@@ -102,7 +102,7 @@
             <button
               class="btn btn-neutral"
               onclick={(ev) => removeParticipant(ev, i)}
-              disabled={participants.length <= 1}><Trash2 /></button>
+              disabled={participants.length <= 2}><Trash2 /></button>
           </div>
         {/each}
 

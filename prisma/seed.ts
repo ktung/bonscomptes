@@ -4,42 +4,59 @@ import "dotenv/config";
 
 const prisma = new PrismaClient().$extends(withAccelerate());
 
-const userData: Prisma.UserCreateInput[] = [
+const deletionDate = new Date();
+deletionDate.setFullYear(deletionDate.getFullYear() + 1);
+
+const groupData: Prisma.GroupCreateInput[] = [
   {
-    name: "Alice",
-    email: "alice@prisma.io",
-    posts: {
+    id: "1",
+    name: "Group name",
+    description: "Group description",
+    participants: {
       create: [
         {
-          title: "Join the Prisma Discord",
-          content: "https://pris.ly/discord",
-          published: true
+          id: "1",
+          name: "Person 1",
+          expensesPaidBy: {},
+          expenseSplits: {}
         },
         {
-          title: "Prisma on YouTube",
-          content: "https://pris.ly/youtube"
+          id: "2",
+          name: "Person 2",
+          expensesPaidBy: {},
+          expenseSplits: {}
         }
       ]
-    }
-  },
-  {
-    name: "Bob",
-    email: "bob@prisma.io",
-    posts: {
+    },
+    expenses: {
       create: [
         {
-          title: "Follow Prisma on Twitter",
-          content: "https://www.twitter.com/prisma",
-          published: true
+          id: "1",
+          name: "Expense 1",
+          amount: 200.0,
+          paidById: "1",
+          splitMode: "EVENLY"
         }
       ]
-    }
+    },
+    deletionDate: deletionDate
+  }
+];
+
+const expenseSplitsData: Prisma.ExpenseSplitCreateInput[] = [
+  {
+    expense: { connect: { id: "1" } },
+    participant: { connect: { id: "1" } },
+    participantShare: 1
   }
 ];
 
 export async function main() {
-  for (const u of userData) {
-    await prisma.user.create({ data: u });
+  for (const group of groupData) {
+    await prisma.group.create({ data: group });
+  }
+  for (const expenseSplit of expenseSplitsData) {
+    await prisma.expenseSplit.create({ data: expenseSplit });
   }
 }
 
