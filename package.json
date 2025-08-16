@@ -61,8 +61,6 @@
     "@inlang/paraglide-js": "^2.2.0",
     "@lucide/svelte": ">=0.539.0",
     "@neoconfetti/svelte": "^2.2.2",
-    "@orpc/client": "^1.8.0",
-    "@orpc/server": "^1.8.0",
     "@prisma/client": "^6.14.0",
     "@prisma/extension-accelerate": "^2.0.2",
     "@sveltejs/adapter-vercel": "^5.9.1",
