@@ -20,6 +20,9 @@
     </div>
     <div class="card bg-base-100 card-border border-base-300 w-full p-4">Ajout pieces jointes</div>
     <div class="card bg-base-100 card-border border-base-300 w-full p-4">Export CSV</div>
+    <div class="card bg-base-100 card-border border-base-300 w-full p-4">
+      Historique (timeline du groupe)
+    </div>
   </div>
 </section>
 
