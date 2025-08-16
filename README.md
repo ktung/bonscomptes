@@ -3,5 +3,5 @@
 ## Run local
 
 ```sh
-npm run dev
+pnpm run dev
 ```
