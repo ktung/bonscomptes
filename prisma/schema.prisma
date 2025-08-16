@@ -15,43 +15,45 @@ model Group {
   id           String        @id
   name         String
   description  String?
-  createdAt    DateTime      @default(now())
-  deletionDate DateTime
   participants Participant[]
   expenses     Expense[]
+  deletionDate DateTime
+  createdAt    DateTime      @default(now())
 }
 
 model Participant {
-  id             String    @id
+  id             String         @id
   name           String
-  group          Group     @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  group          Group          @relation(fields: [groupId], references: [id], onDelete: Cascade)
   groupId        String
   expensesPaidBy Expense[]
+  expenseSplits  ExpenseSplit[]
+}
+
+enum SplitMode {
+  EVENLY
+  BY_AMOUNT
 }
 
 model Expense {
-  id          String      @id
-  name        String
-  amount      Int
-  expenseDate DateTime    @default(now())
-  group       Group       @relation(fields: [groupId], references: [id], onDelete: Cascade)
-  groupId     String
-  paidBy      Participant @relation(fields: [paidById], references: [id], onDelete: Cascade)
-  paidById    String
+  id            String         @id
+  name          String
+  amount        Int
+  expenseDate   DateTime       @default(now())
+  group         Group          @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  groupId       String
+  paidBy        Participant    @relation(fields: [paidById], references: [id], onDelete: Cascade)
+  paidById      String
+  splitMode     SplitMode
+  expenseSplits ExpenseSplit[]
 }
 
-model User {
-  id    Int     @id @default(autoincrement())
-  email String  @unique
-  name  String?
-  posts Post[]
-}
+model ExpenseSplit {
+  expense          Expense     @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  expenseId        String
+  participant      Participant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+  participantId    String
+  participantShare Int
 
-model Post {
-  id        Int     @id @default(autoincrement())
-  title     String
-  content   String?
-  published Boolean @default(false)
-  authorId  Int
-  author    User    @relation(fields: [authorId], references: [id])
+  @@id([expenseId, participantId])
 }

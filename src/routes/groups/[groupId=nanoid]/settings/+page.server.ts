@@ -4,6 +4,6 @@ import type { PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = () => {
   if (!dev) {
-    redirect(307, "/");
+    throw redirect(307, "/");
   }
 };
