@@ -9,19 +9,19 @@ deletionDate.setFullYear(deletionDate.getFullYear() + 1);
 
 const groupData: Prisma.GroupCreateInput[] = [
   {
-    id: "1",
+    id: "aFuObLrGhCh2w4zkJT7EK",
     name: "Group name",
     description: "Group description",
     participants: {
       create: [
         {
-          id: "1",
+          id: "aFuObLrGhCh2w4zkJT7EK",
           name: "Person 1",
           expensesPaidBy: {},
           expenseSplits: {}
         },
         {
-          id: "2",
+          id: "bFuObLrGhCh2w4zkJT7EK",
           name: "Person 2",
           expensesPaidBy: {},
           expenseSplits: {}
@@ -31,7 +31,7 @@ const groupData: Prisma.GroupCreateInput[] = [
     expenses: {
       create: [
         {
-          id: "1",
+          id: "aFuObLrGhCh2w4zkJT7EK",
           name: "Expense 1",
           amount: 200.0,
           paidById: "1",
