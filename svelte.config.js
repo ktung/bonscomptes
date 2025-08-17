@@ -15,18 +15,18 @@ const config = {
     adapter: adapter(),
     experimental: {
       remoteFunctions: true
-    },
-    // TODO https://svelte.dev/docs/kit/configuration#csp
-    csp: {
-      directives: {
-        "script-src": ["self"]
-      },
-      // must be specified with either the `report-uri` or `report-to` directives, or both
-      reportOnly: {
-        "script-src": ["self"],
-        "report-uri": ["/"]
-      }
     }
+    // TODO https://svelte.dev/docs/kit/configuration#csp
+    // csp: {
+    //   directives: {
+    //     "script-src": ["self"]
+    //   },
+    //   // must be specified with either the `report-uri` or `report-to` directives, or both
+    //   reportOnly: {
+    //     "script-src": ["self"],
+    //     "report-uri": ["/"]
+    //   }
+    // }
   }
 };
 
