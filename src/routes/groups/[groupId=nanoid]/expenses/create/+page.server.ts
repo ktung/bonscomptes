@@ -36,6 +36,9 @@ export const actions: Actions = {
     const expenseDateParam = formData.get("expenseDate") as string;
     const [year, month, day] = expenseDateParam.split("-").map(Number);
     const expenseDate = new Date(year, month - 1, day);
+
+    const splitParticipantsIds = formData.getAll("split-participant-ids") as string[];
+
     const result = await prisma.expense.create({
       data: {
         id: randomId(),
@@ -54,9 +57,11 @@ export const actions: Actions = {
         },
         splitMode: SplitMode.EVENLY,
         expenseSplits: {
-          create: {
-            participantId: "1",
-            participantShare: 1
+          createMany: {
+            data: splitParticipantsIds.map((id) => ({
+              participantId: id,
+              participantShare: 1
+            }))
           }
         }
       }
