@@ -1,4 +1,3 @@
-test-results
 node_modules
 
 # Output
@@ -30,3 +29,11 @@ src/lib/paraglide
 /src/generated/prisma
 
 dist/
+
+# playwright
+test-results/
+test-reports/
+
+# vscode
+.vscode/**
+!.vscode/settings.json

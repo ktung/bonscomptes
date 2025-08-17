@@ -1,8 +1,9 @@
 <script lang="ts">
-  import { dev } from "$app/environment";
+  import { browser, dev } from "$app/environment";
   import { page } from "$app/state";
   import CopiableText from "$lib/components/copiable-text.svelte";
   import { getLocale } from "$lib/paraglide/runtime.js";
+  import { MyGroups } from "$lib/store/my-groups.svelte.js";
 
   const { data } = $props();
 
@@ -15,6 +16,11 @@
   //   expenseDate: expense.expenseDate.toDateString()
   // }))
   // logger.info(expensesGroupByDate)
+
+  if (browser) {
+    // MyGroups.setGroupUserId(group.id, group.participants[0].id)
+    MyGroups.add(group.id);
+  }
 </script>
 
 <svelte:head>

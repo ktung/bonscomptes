@@ -1,0 +1,7 @@
+{
+  "files.exclude": {
+    ".vercel": true,
+    "node_modules/": true,
+    "project.inlang/cache/": true
+  }
+}

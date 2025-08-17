@@ -106,10 +106,10 @@
           </div>
         {/each}
 
-        <button class="btn btn-secondary" onclick={addParticipant}>Add more participant</button>
+        <button class="btn btn-neutral" onclick={addParticipant}>Add more participant</button>
       </div>
 
-      <button class="btn btn-neutral mt-4" type="submit">Create Group</button>
+      <button class="btn btn-primary mt-4" type="submit">Create Group</button>
     </fieldset>
   </form>
 </div>

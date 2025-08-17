@@ -1,8 +1,14 @@
 <script lang="ts">
-  import { mockMyGroups } from "$lib/mocks/mocks";
+  import { browser } from "$app/environment";
+  import { getGroupsName } from "$lib/remote/groups.remote";
+  import { MyGroups } from "$lib/store/my-groups.svelte";
+  import { SvelteSet } from "svelte/reactivity";
   import Features from "./Features.svelte";
 
-  const myGroups = $state(mockMyGroups);
+  let myGroupsIds = new SvelteSet<string>();
+  if (browser) {
+    myGroupsIds = MyGroups.get();
+  }
 </script>
 
 <svelte:head>
@@ -19,13 +25,19 @@
 <section>
   <p>Partagez vos dépenses avec vos amis, votre coloc et votre famille.</p>
   <div class="flex gap-3">
-    {#each myGroups as group (group.id)}
-      <a href="/groups/{group.id}">
-        <div class="card bg-base-100 card-border border-base-300 w-full p-4">
-          {group.name}
-        </div>
-      </a>
-    {/each}
+    <svelte:boundary>
+      {#snippet pending()}
+        <div class="skeleton card bg-base-100 card-border border-base-300 w-full p-4"></div>
+      {/snippet}
+
+      {#each await getGroupsName(Array.from(myGroupsIds)) as group (group.id)}
+        <a href="/groups/{group.id}">
+          <div class="card bg-base-100 card-border border-base-300 w-full p-4">
+            {group.name}
+          </div>
+        </a>
+      {/each}
+    </svelte:boundary>
   </div>
   <button class="btn btn-md btn-primary my-4"
     ><a href="/groups/create">Create a new group</a></button>
