@@ -46,7 +46,8 @@
             <input
               type="checkbox"
               id="split-participant-{participant.id}"
-              name="split-participant-id"
+              name="split-participant-ids"
+              value={participant.id}
               checked />
             <label for="split-participant-{participant.id}">{participant.name}</label>
           </div>
