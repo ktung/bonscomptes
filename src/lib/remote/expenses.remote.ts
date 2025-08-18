@@ -1,9 +1,9 @@
 import { command } from "$app/server";
 import prisma from "$lib/server/prisma";
 import { logger } from "$lib/utils/logger";
-import z from "zod";
+import * as v from "valibot";
 
-const deleteExpenseSchema = z.string();
+const deleteExpenseSchema = v.string();
 export const deleteExpense = command(deleteExpenseSchema, async (expenseId) => {
   try {
     await prisma.expense.delete({
