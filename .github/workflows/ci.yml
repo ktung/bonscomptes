@@ -34,7 +34,9 @@ jobs:
         run: |
           pnpm install --frozen-lockfile
       - name: Install Playwright Browsers
-        run: pnpx playwright install --with-deps
+        run: |
+          pnpx playwright install --with-deps
+          pnpm exec playwright install
 
       - name: Lint project
         run: pnpm run lint
