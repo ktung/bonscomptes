@@ -25,6 +25,12 @@ const groupData: Prisma.GroupCreateInput[] = [
           name: "Person 2",
           expensesPaidBy: {},
           expenseSplits: {}
+        },
+        {
+          id: "cFuObLrGhCh2w4zkJT7EK",
+          name: "Person 3",
+          expensesPaidBy: {},
+          expenseSplits: {}
         }
       ]
     },
@@ -33,7 +39,7 @@ const groupData: Prisma.GroupCreateInput[] = [
         {
           id: "aFuObLrGhCh2w4zkJT7EK",
           name: "Expense 1",
-          amount: 200.0,
+          amount: 20000,
           paidById: "aFuObLrGhCh2w4zkJT7EK",
           splitMode: "EVENLY"
         }
@@ -47,7 +53,20 @@ const expenseSplitsData: Prisma.ExpenseSplitCreateInput[] = [
   {
     expense: { connect: { id: "aFuObLrGhCh2w4zkJT7EK" } },
     participant: { connect: { id: "aFuObLrGhCh2w4zkJT7EK" } },
-    participantShare: 1
+    participantShare: 1,
+    participantAmount: 13332
+  },
+  {
+    expense: { connect: { id: "aFuObLrGhCh2w4zkJT7EK" } },
+    participant: { connect: { id: "bFuObLrGhCh2w4zkJT7EK" } },
+    participantShare: 1,
+    participantAmount: -6666
+  },
+  {
+    expense: { connect: { id: "aFuObLrGhCh2w4zkJT7EK" } },
+    participant: { connect: { id: "cFuObLrGhCh2w4zkJT7EK" } },
+    participantShare: 1,
+    participantAmount: -6666
   }
 ];
 
