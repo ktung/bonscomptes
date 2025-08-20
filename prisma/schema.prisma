@@ -49,11 +49,12 @@ model Expense {
 }
 
 model ExpenseSplit {
-  expense          Expense     @relation(fields: [expenseId], references: [id], onDelete: Cascade)
-  expenseId        String
-  participant      Participant @relation(fields: [participantId], references: [id], onDelete: Cascade)
-  participantId    String
-  participantShare Int
+  expense           Expense     @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  expenseId         String
+  participant       Participant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+  participantId     String
+  participantShare  Int
+  participantAmount Int
 
   @@id([expenseId, participantId])
 }

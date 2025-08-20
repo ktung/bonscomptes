@@ -39,6 +39,7 @@ CREATE TABLE "public"."ExpenseSplit" (
     "expenseId" TEXT NOT NULL,
     "participantId" TEXT NOT NULL,
     "participantShare" INTEGER NOT NULL,
+    "participantAmount" INTEGER NOT NULL,
 
     CONSTRAINT "ExpenseSplit_pkey" PRIMARY KEY ("expenseId","participantId")
 );

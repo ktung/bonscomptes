@@ -10,8 +10,9 @@ pnpx prisma dev
 # For use in development environments only, requires shadow database
 pnpx prisma migrate dev --name migration_name
 
-# Reset db, apply migrations and run seed
+# Reset db, apply migrations
 pnpm exec prisma migrate reset
+# Run seed
 pnpm exec prisma db seed
 
 # for prod

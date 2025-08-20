@@ -1,7 +1,5 @@
 <script lang="ts">
-  import { browser, dev } from "$app/environment";
-  import { page } from "$app/state";
-  import CopiableText from "$lib/components/copiable-text.svelte";
+  import { browser } from "$app/environment";
   import { getLocale } from "$lib/paraglide/runtime.js";
   import { MyGroups } from "$lib/store/my-groups.svelte.js";
 
@@ -27,20 +25,7 @@
   <title>Group Name expenses</title>
 </svelte:head>
 
-<div class="mx-auto w-fit">
-  <section>
-    <h1>{group.name}</h1>
-    <CopiableText text="{page.url.origin}/groups/{group.id}" />
-  </section>
-
-  <ul class="menu menu-horizontal bg-base-200 rounded-box">
-    <li><a href="/groups/{group.id}/" class="menu-active">Expenses</a></li>
-    <li><a href="/groups/{group.id}/balances">Balances</a></li>
-    {#if dev}
-      <li><a href="/groups/{group.id}/settings">Settings</a></li>
-    {/if}
-  </ul>
-
+<div>
   <ol>
     {#each group.expenses as expense (expense.id)}
       <li>

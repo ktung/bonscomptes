@@ -1,7 +1,7 @@
 import { error } from "@sveltejs/kit";
 import { mockGroupData } from "$lib/mocks/mocks";
 import prisma from "$lib/server/prisma";
-import type { PageServerLoad } from "../$types";
+import type { PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async ({ params }) => {
   const groupId = params.groupId;

@@ -27,5 +27,10 @@ export const MyGroups = {
     validateBrowser();
 
     localStorage.setItem(`${groupId}-userId`, userId);
+  },
+  getGroupUserId(groupId: string) {
+    validateBrowser();
+
+    return localStorage.getItem(`${groupId}-userId`);
   }
 };
