@@ -19,10 +19,6 @@ export const load: PageServerLoad = async ({ params }) => {
     }
   });
 
-  logger.info(participants);
-  logger.info(expenses);
-  logger.info(expenses.map((expense) => expense.expenseSplits));
-
   const balancesByParticipantId: Map<string, number> = new Map();
   expenses
     .flatMap((expense) => expense.expenseSplits)
@@ -38,8 +34,9 @@ export const load: PageServerLoad = async ({ params }) => {
     };
   });
 
+  logger.info("participantsWithBalance", participantsWithBalance);
   const suggestedReimbursements = computeSuggestedReimbursements(participantsWithBalance);
-
+  logger.info(suggestedReimbursements);
   return {
     participantsWithBalance: participantsWithBalance,
     suggestedReimbursements: suggestedReimbursements
@@ -47,9 +44,11 @@ export const load: PageServerLoad = async ({ params }) => {
 };
 
 const computeSuggestedReimbursements = (participantsWithBalance) => {
+  // TODO TS
   let participantsWithBalanceOrderByBalances = structuredClone(participantsWithBalance).sort(
     (a, b) => a.balance - b.balance
   );
+  logger.info("participantsWithBalanceOrderByBalances", participantsWithBalanceOrderByBalances);
   const suggestedReimbursements = [];
   participantsWithBalanceOrderByBalances.forEach((p) => {
     const mostCreditor =
@@ -60,6 +59,7 @@ const computeSuggestedReimbursements = (participantsWithBalance) => {
 
     const newBalance = mostCreditor.balance + p.balance;
     if (newBalance < 0) {
+      logger.error("newBalance is negative", newBalance);
       throw error(500);
     } else if (newBalance === 0) {
       participantsWithBalanceOrderByBalances = participantsWithBalanceOrderByBalances.splice(

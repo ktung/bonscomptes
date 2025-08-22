@@ -23,6 +23,7 @@
     <div class="card bg-base-100 card-border border-base-300 w-full p-4">
       Historique (timeline du groupe)
     </div>
+    <div class="card bg-base-100 card-border border-base-300 w-full p-4">Cents correction</div>
   </div>
 </section>
 
