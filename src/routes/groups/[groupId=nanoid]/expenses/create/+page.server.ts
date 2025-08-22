@@ -1,4 +1,4 @@
-import { error, redirect } from "@sveltejs/kit";
+import { error, fail, redirect } from "@sveltejs/kit";
 import prisma from "$lib/server/prisma";
 import { logger } from "$lib/utils/logger";
 import { randomId } from "$lib/utils/randomid";
@@ -36,8 +36,17 @@ export const actions: Actions = {
     const expenseDateParam = formData.get("expenseDate") as string;
     const [year, month, day] = expenseDateParam.split("-").map(Number);
     const expenseDate = new Date(year, month - 1, day);
-
+    const expenseAmount = Number(formData.get("amount") as string) * 100; // fixed 2 decimals
+    const splitMode = SplitMode.EVENLY;
+    const paidBy = formData.get("paidBy") as string;
     const splitParticipantsIds = formData.getAll("split-participant-ids") as string[];
+
+    const expenseSplits = computeExpenseSplits(
+      expenseAmount,
+      splitMode,
+      paidBy,
+      splitParticipantsIds
+    );
 
     const result = await prisma.expense.create({
       data: {
@@ -48,20 +57,17 @@ export const actions: Actions = {
           }
         },
         name: formData.get("name") as string,
-        amount: Number(formData.get("amount") as string),
+        amount: expenseAmount,
         expenseDate: expenseDate,
         paidBy: {
           connect: {
             id: formData.get("paidBy") as string
           }
         },
-        splitMode: SplitMode.EVENLY,
+        splitMode: splitMode,
         expenseSplits: {
           createMany: {
-            data: splitParticipantsIds.map((id) => ({
-              participantId: id,
-              participantShare: 1
-            }))
+            data: expenseSplits
           }
         }
       }
@@ -70,3 +76,34 @@ export const actions: Actions = {
     throw redirect(303, `/groups/${result.groupId}`);
   }
 } satisfies Actions;
+
+const computeExpenseSplits = (
+  amount: number,
+  splitMode: SplitMode,
+  paidBy: string,
+  splitParticipantsIds: string[]
+) => {
+  if (splitMode !== SplitMode.EVENLY) {
+    throw fail(422, "SplitMode not supported");
+  }
+
+  const evenlySharedAmount = Math.floor(amount / splitParticipantsIds.length);
+  const centsCorrection = amount - Math.abs(evenlySharedAmount) * splitParticipantsIds.length;
+  let creditorCorrection = 0;
+  let debtorCorrection = 0;
+  if (centsCorrection % (splitParticipantsIds.length - 1) === 0) {
+    debtorCorrection = centsCorrection / (splitParticipantsIds.length - 1);
+  } else {
+    creditorCorrection = centsCorrection; // TODO store this to redistribute later
+  }
+  const result = splitParticipantsIds.map((id) => ({
+    participantId: id,
+    participantShare: 1,
+    participantAmount:
+      id === paidBy
+        ? amount - evenlySharedAmount - creditorCorrection
+        : -1 * (evenlySharedAmount + debtorCorrection)
+  }));
+
+  return result;
+};
