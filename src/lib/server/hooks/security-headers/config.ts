@@ -1,15 +1,13 @@
 // HTTP Security Response Headers Cheat Sheet
 
-import { building } from "$app/environment";
 import { env } from "$env/dynamic/private";
 import type { SecurityHeader } from "./types";
 
-export const CURRENT_URL =
-  !building && env.VERCEL_ENV
-    ? ((env.VERCEL_ENV === "production"
-        ? env.VERCEL_PROJECT_PRODUCTION_URL
-        : env.VERCEL_BRANCH_URL) ?? "http://localhost:5173/")
-    : "http://localhost:5173/";
+export const CURRENT_URL = env.VERCEL_ENV
+  ? ((env.VERCEL_ENV === "production"
+      ? env.VERCEL_PROJECT_PRODUCTION_URL
+      : env.VERCEL_BRANCH_URL) ?? "http://localhost:5173/")
+  : "http://localhost:5173/";
 
 // https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html
 const OwaspRecommended: SecurityHeader[] = [
@@ -64,7 +62,7 @@ const VercelSpecific: SecurityHeader[] = [
   {
     name: "Cross-Origin-Embedder-Policy",
     value:
-      !building && (env.VERCEL_ENV === "preview" || env.VERCEL_ENV === "development")
+      env.VERCEL_ENV === "preview" || env.VERCEL_ENV === "development"
         ? "unsafe-none"
         : "require-corp"
   }
