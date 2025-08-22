@@ -17,6 +17,7 @@ CREATE TABLE "public"."Participant" (
     "id" TEXT NOT NULL,
     "name" TEXT NOT NULL,
     "groupId" TEXT NOT NULL,
+    "centsCorrection" INTEGER NOT NULL DEFAULT 0,
 
     CONSTRAINT "Participant_pkey" PRIMARY KEY ("id")
 );
