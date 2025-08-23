@@ -1,22 +1,14 @@
-import prisma from "$lib/server/prisma";
+import { findManyByGroupId } from "$lib/server/db/expense";
+import { findMany } from "$lib/server/db/participant";
 import { logger } from "$lib/utils/logger";
 import type { PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async ({ params }) => {
   const groupId = params.groupId;
-  const participants = await prisma.participant.findMany({
-    where: {
-      groupId: groupId
-    }
-  });
-  const expenses = await prisma.expense.findMany({
-    where: {
-      groupId: groupId
-    },
-    include: {
-      expenseSplits: true
-    }
-  });
+  const [participants, expenses] = await Promise.all([
+    findMany(groupId),
+    findManyByGroupId(groupId)
+  ]);
 
   const balancesByParticipantId: Map<string, number> = new Map();
   expenses

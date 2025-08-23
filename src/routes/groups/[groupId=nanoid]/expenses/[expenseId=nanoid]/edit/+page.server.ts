@@ -1,18 +1,9 @@
 import { error } from "@sveltejs/kit";
-import prisma from "$lib/server/prisma";
+import { findUnique } from "$lib/server/db/expense";
 import type { PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async ({ params }) => {
-  const expense = await prisma.expense.findUnique({
-    where: {
-      id: params.expenseId,
-      groupId: params.groupId
-    },
-    select: {
-      id: true,
-      groupId: true
-    }
-  });
+  const expense = await findUnique(params.groupId, params.expenseId);
   if (!expense) {
     throw error(404, {
       message: `Expense ${params.expenseId} of group ${params.groupId} not found`

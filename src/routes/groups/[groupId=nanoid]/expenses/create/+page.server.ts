@@ -1,4 +1,11 @@
 import { error, fail, redirect } from "@sveltejs/kit";
+import { create } from "$lib/server/db/expense";
+import { findManyIncludeAll } from "$lib/server/db/group";
+import {
+  decrementCentsCorrection,
+  findMany,
+  incrementCentsCorrection
+} from "$lib/server/db/participant";
 import prisma from "$lib/server/prisma";
 import { logger } from "$lib/utils/logger";
 import { randomId } from "$lib/utils/randomid";
@@ -7,15 +14,7 @@ import type { Actions, PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async ({ params }) => {
   const groupId = params.groupId;
-  const group = await prisma.group.findUnique({
-    where: {
-      id: groupId
-    },
-    include: {
-      participants: true,
-      expenses: true
-    }
-  });
+  const group = await findManyIncludeAll(groupId);
   if (!group) {
     throw error(404, { message: `Group ${groupId} not found` });
   }
@@ -48,48 +47,37 @@ export const actions: Actions = {
       splitParticipantsIds
     );
 
-    const createExpenseQuery = prisma.expense.create({
-      data: {
-        id: randomId(),
-        group: {
-          connect: {
-            id: params.groupId
-          }
-        },
-        name: formData.get("name") as string,
-        amount: expenseAmount,
-        expenseDate: expenseDate,
-        paidBy: {
-          connect: {
-            id: formData.get("paidBy") as string
-          }
-        },
-        splitMode: splitMode,
-        expenseSplits: {
-          createMany: {
-            data: expenseSplits.splits
-          }
+    const expenseData = {
+      id: randomId(),
+      group: {
+        connect: {
+          id: params.groupId
+        }
+      },
+      name: formData.get("name") as string,
+      amount: expenseAmount,
+      expenseDate: expenseDate,
+      paidBy: {
+        connect: {
+          id: paidBy
+        }
+      },
+      splitMode: splitMode,
+      expenseSplits: {
+        createMany: {
+          data: expenseSplits.splits
         }
       }
-    });
+    };
+    const createExpenseQuery = create(expenseData);
     logger.info(expenseSplits);
     if (expenseSplits.creditorCorrection > 0) {
       const [splitsResult, participantPaidBy] = await prisma.$transaction([
         createExpenseQuery,
-        prisma.participant.update({
-          data: {
-            centsCorrection: {
-              increment: expenseSplits.creditorCorrection
-            }
-          },
-          where: {
-            id: formData.get("paidBy") as string
-          }
-        })
+        incrementCentsCorrection(expenseSplits.creditorCorrection, paidBy)
       ]);
-      const participants = await prisma.participant.findMany({
-        where: { groupId: splitsResult.groupId }
-      });
+
+      const participants = await findMany(splitsResult.groupId);
       if (participantPaidBy.centsCorrection >= participants.length) {
         const currentCentsCorrection = participantPaidBy.centsCorrection;
         const centsCorrectionToSubstract =
@@ -101,40 +89,23 @@ export const actions: Actions = {
           participantPaidBy.id,
           participants.map((p) => p.id)
         );
+        const correctionExpenseData = {
+          id: randomId(),
+          group: { connect: { id: splitsResult.groupId } },
+          paidBy: { connect: { id: participantPaidBy.id } },
+          name: "Correction",
+          splitMode: SplitMode.EVENLY,
+          amount: currentCentsCorrection,
+          expenseSplits: {
+            createMany: {
+              data: correctionSplits.splits
+            }
+          }
+        };
+
         await prisma.$transaction([
-          prisma.expense.create({
-            data: {
-              id: randomId(),
-              group: {
-                connect: {
-                  id: splitsResult.groupId
-                }
-              },
-              paidBy: {
-                connect: {
-                  id: participantPaidBy.id
-                }
-              },
-              name: "Correction",
-              splitMode: "EVENLY",
-              amount: currentCentsCorrection,
-              expenseSplits: {
-                createMany: {
-                  data: correctionSplits.splits
-                }
-              }
-            }
-          }),
-          prisma.participant.update({
-            data: {
-              centsCorrection: {
-                decrement: centsCorrectionToSubstract
-              }
-            },
-            where: {
-              id: formData.get("paidBy") as string
-            }
-          })
+          create(correctionExpenseData),
+          decrementCentsCorrection(centsCorrectionToSubstract, paidBy)
         ]);
         logger.info("add cent correction expense");
       }

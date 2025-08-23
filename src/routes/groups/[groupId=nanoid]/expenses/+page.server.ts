@@ -1,24 +1,12 @@
 import { error } from "@sveltejs/kit";
 import { mockGroupData } from "$lib/mocks/mocks";
-import prisma from "$lib/server/prisma";
+import { findUniqueIncludeParticipants } from "$lib/server/db/group";
 import type { PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async ({ params }) => {
   const groupId = params.groupId;
 
-  const group = await prisma.group.findUnique({
-    where: {
-      id: groupId
-    },
-    include: {
-      participants: true,
-      expenses: {
-        orderBy: {
-          expenseDate: "desc"
-        }
-      }
-    }
-  });
+  const group = await findUniqueIncludeParticipants(groupId);
   if (!group) {
     throw error(404, { message: `Group ${groupId} not found` });
   }
