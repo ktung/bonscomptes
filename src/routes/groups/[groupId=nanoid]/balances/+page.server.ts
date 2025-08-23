@@ -1,4 +1,3 @@
-import { error } from "@sveltejs/kit";
 import prisma from "$lib/server/prisma";
 import { logger } from "$lib/utils/logger";
 import type { PageServerLoad } from "./$types";
@@ -59,8 +58,8 @@ const computeSuggestedReimbursements = (participantsWithBalance) => {
 
     const newBalance = mostCreditor.balance + p.balance;
     if (newBalance < 0) {
-      logger.error("newBalance is negative", newBalance);
-      throw error(500);
+      // logger.error("newBalance is negative", newBalance);
+      // throw error(500);
     } else if (newBalance === 0) {
       participantsWithBalanceOrderByBalances = participantsWithBalanceOrderByBalances.splice(
         participantsWithBalanceOrderByBalances.length - 1,
