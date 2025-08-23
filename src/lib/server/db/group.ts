@@ -60,3 +60,13 @@ export const findUniqueIncludeParticipants = (groupId: string) => {
     }
   });
 };
+
+export const purge = () => {
+  return prisma.group.deleteMany({
+    where: {
+      deletionDate: {
+        lte: new Date()
+      }
+    }
+  });
+};
