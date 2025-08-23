@@ -1,4 +1,11 @@
 import { error, fail, redirect } from "@sveltejs/kit";
+import { create } from "$lib/server/db/expense";
+import { findManyIncludeAll } from "$lib/server/db/group";
+import {
+  decrementCentsCorrection,
+  findMany,
+  incrementCentsCorrection
+} from "$lib/server/db/participant";
 import prisma from "$lib/server/prisma";
 import { logger } from "$lib/utils/logger";
 import { randomId } from "$lib/utils/randomid";
@@ -7,15 +14,7 @@ import type { Actions, PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async ({ params }) => {
   const groupId = params.groupId;
-  const group = await prisma.group.findUnique({
-    where: {
-      id: groupId
-    },
-    include: {
-      participants: true,
-      expenses: true
-    }
-  });
+  const group = await findManyIncludeAll(groupId);
   if (!group) {
     throw error(404, { message: `Group ${groupId} not found` });
   }
@@ -48,31 +47,73 @@ export const actions: Actions = {
       splitParticipantsIds
     );
 
-    const result = await prisma.expense.create({
-      data: {
-        id: randomId(),
-        group: {
-          connect: {
-            id: params.groupId
-          }
-        },
-        name: formData.get("name") as string,
-        amount: expenseAmount,
-        expenseDate: expenseDate,
-        paidBy: {
-          connect: {
-            id: formData.get("paidBy") as string
-          }
-        },
-        splitMode: splitMode,
-        expenseSplits: {
-          createMany: {
-            data: expenseSplits
-          }
+    const expenseData = {
+      id: randomId(),
+      group: {
+        connect: {
+          id: params.groupId
+        }
+      },
+      name: formData.get("name") as string,
+      amount: expenseAmount,
+      expenseDate: expenseDate,
+      paidBy: {
+        connect: {
+          id: paidBy
+        }
+      },
+      splitMode: splitMode,
+      expenseSplits: {
+        createMany: {
+          data: expenseSplits.splits
         }
       }
-    });
+    };
+    const createExpenseQuery = create(expenseData);
+    logger.info(expenseSplits);
+    if (expenseSplits.creditorCorrection > 0) {
+      const [splitsResult, participantPaidBy] = await prisma.$transaction([
+        createExpenseQuery,
+        incrementCentsCorrection(expenseSplits.creditorCorrection, paidBy)
+      ]);
 
+      const participants = await findMany(splitsResult.groupId);
+      if (participantPaidBy.centsCorrection >= participants.length) {
+        const currentCentsCorrection = participantPaidBy.centsCorrection;
+        const centsCorrectionToSubstract =
+          currentCentsCorrection - (currentCentsCorrection % participants.length);
+
+        const correctionSplits = computeExpenseSplits(
+          currentCentsCorrection,
+          "EVENLY",
+          participantPaidBy.id,
+          participants.map((p) => p.id)
+        );
+        const correctionExpenseData = {
+          id: randomId(),
+          group: { connect: { id: splitsResult.groupId } },
+          paidBy: { connect: { id: participantPaidBy.id } },
+          name: "Correction",
+          splitMode: SplitMode.EVENLY,
+          amount: currentCentsCorrection,
+          expenseSplits: {
+            createMany: {
+              data: correctionSplits.splits
+            }
+          }
+        };
+
+        await prisma.$transaction([
+          create(correctionExpenseData),
+          decrementCentsCorrection(centsCorrectionToSubstract, paidBy)
+        ]);
+        logger.info("add cent correction expense");
+      }
+
+      throw redirect(303, `/groups/${splitsResult.groupId}`);
+    }
+
+    const result = await createExpenseQuery;
     throw redirect(303, `/groups/${result.groupId}`);
   }
 } satisfies Actions;
@@ -94,7 +135,7 @@ const computeExpenseSplits = (
   if (centsCorrection % (splitParticipantsIds.length - 1) === 0) {
     debtorCorrection = centsCorrection / (splitParticipantsIds.length - 1);
   } else {
-    creditorCorrection = centsCorrection; // TODO store this to redistribute later
+    creditorCorrection = centsCorrection;
   }
   const result = splitParticipantsIds.map((id) => ({
     participantId: id,
@@ -105,5 +146,5 @@ const computeExpenseSplits = (
         : -1 * (evenlySharedAmount + debtorCorrection)
   }));
 
-  return result;
+  return { splits: result, creditorCorrection };
 };

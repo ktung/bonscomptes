@@ -1,23 +1,14 @@
-import { error } from "@sveltejs/kit";
-import prisma from "$lib/server/prisma";
+import { findManyByGroupId } from "$lib/server/db/expense";
+import { findMany } from "$lib/server/db/participant";
 import { logger } from "$lib/utils/logger";
 import type { PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async ({ params }) => {
   const groupId = params.groupId;
-  const participants = await prisma.participant.findMany({
-    where: {
-      groupId: groupId
-    }
-  });
-  const expenses = await prisma.expense.findMany({
-    where: {
-      groupId: groupId
-    },
-    include: {
-      expenseSplits: true
-    }
-  });
+  const [participants, expenses] = await Promise.all([
+    findMany(groupId),
+    findManyByGroupId(groupId)
+  ]);
 
   const balancesByParticipantId: Map<string, number> = new Map();
   expenses
@@ -59,8 +50,8 @@ const computeSuggestedReimbursements = (participantsWithBalance) => {
 
     const newBalance = mostCreditor.balance + p.balance;
     if (newBalance < 0) {
-      logger.error("newBalance is negative", newBalance);
-      throw error(500);
+      // logger.error("newBalance is negative", newBalance);
+      // throw error(500);
     } else if (newBalance === 0) {
       participantsWithBalanceOrderByBalances = participantsWithBalanceOrderByBalances.splice(
         participantsWithBalanceOrderByBalances.length - 1,

@@ -9,26 +9,32 @@ deletionDate.setFullYear(deletionDate.getFullYear() + 1);
 
 const groupData: Prisma.GroupCreateInput[] = [
   {
-    id: "aFuObLrGhCh2w4zkJT7EK",
-    name: "Group name",
-    description: "Group description",
+    id: "aaaaaaaaaaaaaaaaaaaaa",
+    name: "Weekend trip (demo)",
+    description: "Weekend trip 22/08 (demo)",
     participants: {
       create: [
         {
           id: "aFuObLrGhCh2w4zkJT7EK",
-          name: "Person 1",
+          name: "Michel",
           expensesPaidBy: {},
           expenseSplits: {}
         },
         {
           id: "bFuObLrGhCh2w4zkJT7EK",
-          name: "Person 2",
+          name: "Alex",
           expensesPaidBy: {},
           expenseSplits: {}
         },
         {
           id: "cFuObLrGhCh2w4zkJT7EK",
-          name: "Person 3",
+          name: "Léa",
+          expensesPaidBy: {},
+          expenseSplits: {}
+        },
+        {
+          id: "dFuObLrGhCh2w4zkJT7EK",
+          name: "Dude",
           expensesPaidBy: {},
           expenseSplits: {}
         }
@@ -37,10 +43,24 @@ const groupData: Prisma.GroupCreateInput[] = [
     expenses: {
       create: [
         {
-          id: "aFuObLrGhCh2w4zkJT7EK",
-          name: "Expense 1",
-          amount: 20000,
+          id: "abuObLrGhCh2w4zkJT7EK",
+          name: "Hotel",
+          amount: 8500,
           paidById: "aFuObLrGhCh2w4zkJT7EK",
+          splitMode: "EVENLY"
+        },
+        {
+          id: "bbuObLrGhCh2w4zkJT7EK",
+          name: "Baguettes",
+          amount: 1300,
+          paidById: "bFuObLrGhCh2w4zkJT7EK",
+          splitMode: "EVENLY"
+        },
+        {
+          id: "cbuObLrGhCh2w4zkJT7EK",
+          name: "Car",
+          amount: 6400,
+          paidById: "cFuObLrGhCh2w4zkJT7EK",
           splitMode: "EVENLY"
         }
       ]
@@ -51,22 +71,76 @@ const groupData: Prisma.GroupCreateInput[] = [
 
 const expenseSplitsData: Prisma.ExpenseSplitCreateInput[] = [
   {
-    expense: { connect: { id: "aFuObLrGhCh2w4zkJT7EK" } },
+    expense: { connect: { id: "abuObLrGhCh2w4zkJT7EK" } },
     participant: { connect: { id: "aFuObLrGhCh2w4zkJT7EK" } },
     participantShare: 1,
-    participantAmount: 13332
+    participantAmount: 6375
   },
   {
-    expense: { connect: { id: "aFuObLrGhCh2w4zkJT7EK" } },
+    expense: { connect: { id: "abuObLrGhCh2w4zkJT7EK" } },
     participant: { connect: { id: "bFuObLrGhCh2w4zkJT7EK" } },
     participantShare: 1,
-    participantAmount: -6666
+    participantAmount: -2125
   },
   {
-    expense: { connect: { id: "aFuObLrGhCh2w4zkJT7EK" } },
+    expense: { connect: { id: "abuObLrGhCh2w4zkJT7EK" } },
     participant: { connect: { id: "cFuObLrGhCh2w4zkJT7EK" } },
     participantShare: 1,
-    participantAmount: -6666
+    participantAmount: -2125
+  },
+  {
+    expense: { connect: { id: "abuObLrGhCh2w4zkJT7EK" } },
+    participant: { connect: { id: "dFuObLrGhCh2w4zkJT7EK" } },
+    participantShare: 1,
+    participantAmount: -2125
+  },
+  {
+    expense: { connect: { id: "bbuObLrGhCh2w4zkJT7EK" } },
+    participant: { connect: { id: "aFuObLrGhCh2w4zkJT7EK" } },
+    participantShare: 1,
+    participantAmount: -325
+  },
+  {
+    expense: { connect: { id: "bbuObLrGhCh2w4zkJT7EK" } },
+    participant: { connect: { id: "bFuObLrGhCh2w4zkJT7EK" } },
+    participantShare: 1,
+    participantAmount: 975
+  },
+  {
+    expense: { connect: { id: "bbuObLrGhCh2w4zkJT7EK" } },
+    participant: { connect: { id: "cFuObLrGhCh2w4zkJT7EK" } },
+    participantShare: 1,
+    participantAmount: -325
+  },
+  {
+    expense: { connect: { id: "bbuObLrGhCh2w4zkJT7EK" } },
+    participant: { connect: { id: "dFuObLrGhCh2w4zkJT7EK" } },
+    participantShare: 1,
+    participantAmount: -325
+  },
+  {
+    expense: { connect: { id: "cbuObLrGhCh2w4zkJT7EK" } },
+    participant: { connect: { id: "aFuObLrGhCh2w4zkJT7EK" } },
+    participantShare: 1,
+    participantAmount: -1600
+  },
+  {
+    expense: { connect: { id: "cbuObLrGhCh2w4zkJT7EK" } },
+    participant: { connect: { id: "bFuObLrGhCh2w4zkJT7EK" } },
+    participantShare: 1,
+    participantAmount: -1600
+  },
+  {
+    expense: { connect: { id: "cbuObLrGhCh2w4zkJT7EK" } },
+    participant: { connect: { id: "cFuObLrGhCh2w4zkJT7EK" } },
+    participantShare: 1,
+    participantAmount: 4800
+  },
+  {
+    expense: { connect: { id: "cbuObLrGhCh2w4zkJT7EK" } },
+    participant: { connect: { id: "dFuObLrGhCh2w4zkJT7EK" } },
+    participantShare: 1,
+    participantAmount: -1600
   }
 ];
 

@@ -54,7 +54,7 @@
         {/each}
       </fieldset>
 
-      <button class="btn btn-primary">Add expense</button>
+      <button class="btn btn-primary w-fit">Add expense</button>
     </fieldset>
   </form>
 </div>
