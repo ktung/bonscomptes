@@ -12,18 +12,24 @@
       Optimize number of transfers
     </div>
     <div class="card bg-base-100 card-border border-base-300 w-full p-4">No ads, no limitation</div>
+    <div class="card bg-base-100 card-border border-base-300 w-full p-4">
+      Fair cents distribution
+    </div>
     <div class="card bg-base-100 card-border border-base-300 w-full p-4">Auto delete data</div>
     <div class="card bg-base-100 card-border border-base-300 w-full p-4">No account</div>
-    <div class="card bg-base-100 card-border border-base-300 w-full p-4">Multi currency</div>
     <div class="card bg-base-100 card-border border-base-300 w-full p-4">
       Web responsible, compatible with mobile (mobile first design)
     </div>
-    <div class="card bg-base-100 card-border border-base-300 w-full p-4">Ajout pieces jointes</div>
-    <div class="card bg-base-100 card-border border-base-300 w-full p-4">Export CSV</div>
-    <div class="card bg-base-100 card-border border-base-300 w-full p-4">
+    <div class="card bg-base-100 card-border border-base-300 inactive w-full p-4">
+      Multi currency
+    </div>
+    <div class="card bg-base-100 card-border border-base-300 inactive w-full p-4">
+      Ajout pieces jointes
+    </div>
+    <div class="card bg-base-100 card-border border-base-300 inactive w-full p-4">Export CSV</div>
+    <div class="card bg-base-100 card-border border-base-300 inactive w-full p-4">
       Historique (timeline du groupe)
     </div>
-    <div class="card bg-base-100 card-border border-base-300 w-full p-4">Cents correction</div>
   </div>
 </section>
 
@@ -40,5 +46,9 @@
   .features-list {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .inactive {
+    opacity: 0.4;
   }
 </style>
