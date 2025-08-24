@@ -1,19 +1,30 @@
 <script lang="ts">
   import { browser } from "$app/environment";
+  import { createReimbursement } from "$lib/remote/expenses.remote.js";
   import { MyGroups } from "$lib/store/my-groups.svelte.js";
   import { format } from "$lib/utils/currency.js";
 
   const { data } = $props();
 
+  const groupId = data.groupId;
   const participantsWithBalance = data.participantsWithBalance;
   const suggestedReimbursements = data.suggestedReimbursements;
   let currentParticipantId = $state("");
   let currentBalance = $state(0);
 
   if (browser) {
-    currentParticipantId = MyGroups.getGroupUserId("aFuObLrGhCh2w4zkJT7EK") ?? "";
+    currentParticipantId = MyGroups.getGroupUserId(groupId) ?? "";
     currentBalance =
       participantsWithBalance.find((p) => p.id === currentParticipantId)?.balance ?? 0;
+  }
+
+  function sendReimbursement(participantTo: string, amount: number) {
+    createReimbursement({
+      groupId: groupId,
+      participantIdFrom: currentParticipantId,
+      participantIdTo: participantTo,
+      amount: amount
+    });
   }
 </script>
 
@@ -48,7 +59,14 @@
       <div>
         {suggestedReimbursement.from.participantName} doit à {suggestedReimbursement.to
           .participantName}
-        {format(suggestedReimbursement.amount)} : Mark as paid
+        {format(suggestedReimbursement.amount)} :
+        <button
+          class="btn btn-primary"
+          onclick={() =>
+            sendReimbursement(
+              suggestedReimbursement.to.participantId,
+              suggestedReimbursement.amount
+            )}>Mark as paid</button>
       </div>
     {/each}
   </section>

@@ -16,7 +16,7 @@
   // logger.info(expensesGroupByDate)
 
   if (browser) {
-    // MyGroups.setGroupUserId(group.id, group.participants[0].id)
+    MyGroups.setGroupUserId(group.id, group.participants[0].id);
     MyGroups.add(group.id);
   }
 </script>

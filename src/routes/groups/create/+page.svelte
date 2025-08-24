@@ -2,6 +2,7 @@
   import { Trash2 } from "@lucide/svelte";
   import { applyAction, enhance } from "$app/forms";
   import { goto } from "$app/navigation";
+  import { m } from "$lib/paraglide/messages";
   import type { Snapshot } from "./$types";
 
   let isLoading = $state(false);
@@ -27,11 +28,11 @@
 </script>
 
 <svelte:head>
-  <title>Create group</title>
+  <title>{m.title_create_group()}</title>
 </svelte:head>
 
 <div class="container">
-  <h1>Create a new group</h1>
+  <h1>{m.title_create_group()}</h1>
 
   <form
     method="POST"
@@ -106,10 +107,10 @@
           </div>
         {/each}
 
-        <button class="btn btn-neutral" onclick={addParticipant}>Add more participant</button>
+        <button class="btn btn-neutral" onclick={addParticipant}>{m.add_participant()}</button>
       </div>
 
-      <button class="btn btn-primary mt-4" type="submit">Create Group</button>
+      <button class="btn btn-primary mt-4" type="submit">{m.btn_create_group()}</button>
     </fieldset>
   </form>
 </div>

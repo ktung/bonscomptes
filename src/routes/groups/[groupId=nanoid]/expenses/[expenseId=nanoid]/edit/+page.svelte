@@ -15,6 +15,10 @@
   }
 </script>
 
+<svelte:head>
+  <title>Group Name expenses edit</title>
+</svelte:head>
+
 <h2>{data.groupId} - {data.expenseId}</h2>
 
 <button onclick={onClickDelete} class="btn btn-primary"><Trash2 /> Delete expense</button>

@@ -11,24 +11,30 @@
     <div class="card bg-base-100 card-border border-base-300 w-full p-4">
       Optimize number of transfers
     </div>
-    <div class="card bg-base-100 card-border border-base-300 w-full p-4">No ads, no limitation</div>
+    <div class="card bg-base-100 card-border border-base-300 w-full p-4">{m.features_noads()}</div>
     <div class="card bg-base-100 card-border border-base-300 w-full p-4">
-      Fair cents distribution
+      {m.features_faircentsdistribution()}
     </div>
-    <div class="card bg-base-100 card-border border-base-300 w-full p-4">Auto delete data</div>
-    <div class="card bg-base-100 card-border border-base-300 w-full p-4">No account</div>
+    <div class="card bg-base-100 card-border border-base-300 w-full p-4">
+      {m.features_autodeletedata()}
+    </div>
+    <div class="card bg-base-100 card-border border-base-300 w-full p-4">
+      {m.features_noaccount()}
+    </div>
     <div class="card bg-base-100 card-border border-base-300 w-full p-4">
       Web responsible, compatible with mobile (mobile first design)
     </div>
     <div class="card bg-base-100 card-border border-base-300 inactive w-full p-4">
-      Multi currency
+      {m.features_multicurrency()}
     </div>
     <div class="card bg-base-100 card-border border-base-300 inactive w-full p-4">
-      Ajout pieces jointes
+      {m.features_attachments()}
     </div>
-    <div class="card bg-base-100 card-border border-base-300 inactive w-full p-4">Export CSV</div>
     <div class="card bg-base-100 card-border border-base-300 inactive w-full p-4">
-      Historique (timeline du groupe)
+      {m.features_exportcsv()}
+    </div>
+    <div class="card bg-base-100 card-border border-base-300 inactive w-full p-4">
+      {m.features_activity_timeline()}
     </div>
   </div>
 </section>

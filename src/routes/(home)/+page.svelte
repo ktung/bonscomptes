@@ -1,5 +1,6 @@
 <script lang="ts">
   import { browser } from "$app/environment";
+  import { m } from "$lib/paraglide/messages";
   import { getGroupsName } from "$lib/remote/groups.remote";
   import { MyGroups } from "$lib/store/my-groups.svelte";
   import { SvelteSet } from "svelte/reactivity";
@@ -40,7 +41,7 @@
     </svelte:boundary>
   </div>
   <button class="btn btn-md btn-primary my-4"
-    ><a href="/groups/create">Create a new group</a></button>
+    ><a href="/groups/create">{m.btn_create_group()}</a></button>
 </section>
 
 <Features />
