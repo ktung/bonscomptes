@@ -1,7 +1,10 @@
 import { command } from "$app/server";
 import { deleteById } from "$lib/server/db/expense";
+import prisma from "$lib/server/prisma";
 import { logger } from "$lib/utils/logger";
+import { randomId } from "$lib/utils/randomid";
 import * as v from "valibot";
+import { SplitMode } from "../../generated/prisma/enums";
 
 const deleteExpenseSchema = v.string();
 export const deleteExpense = command(deleteExpenseSchema, async (expenseId) => {
@@ -12,5 +15,41 @@ export const deleteExpense = command(deleteExpenseSchema, async (expenseId) => {
     return { success: false };
   }
 
+  return { success: true };
+});
+
+const createReimbursementSchema = v.object({
+  groupId: v.string(),
+  participantIdFrom: v.string(),
+  participantIdTo: v.string(),
+  amount: v.number()
+});
+export const createReimbursement = command(createReimbursementSchema, async (data) => {
+  const result = await prisma.expense.create({
+    data: {
+      id: randomId(),
+      amount: -1 * data.amount,
+      name: "Reimbursement",
+      splitMode: SplitMode.BY_AMOUNT,
+      groupId: data.groupId,
+      paidById: data.participantIdFrom,
+      expenseSplits: {
+        create: [
+          {
+            participantId: data.participantIdFrom,
+            participantShare: data.amount,
+            participantAmount: data.amount
+          },
+          {
+            participantId: data.participantIdTo,
+            participantShare: data.amount,
+            participantAmount: data.amount
+          }
+        ]
+      }
+    }
+  });
+
+  logger.info(result);
   return { success: true };
 });

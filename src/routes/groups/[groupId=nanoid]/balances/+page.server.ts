@@ -29,6 +29,7 @@ export const load: PageServerLoad = async ({ params }) => {
   const suggestedReimbursements = computeSuggestedReimbursements(participantsWithBalance);
   logger.info(suggestedReimbursements);
   return {
+    groupId,
     participantsWithBalance: participantsWithBalance,
     suggestedReimbursements: suggestedReimbursements
   };
