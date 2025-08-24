@@ -19,10 +19,6 @@ $effect.root(() => {
   });
 });
 
-export function getTheme() {
-  return theme;
-}
-
 export function toggleTheme() {
   theme = theme === "light" ? "dark" : "light";
 

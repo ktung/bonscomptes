@@ -3,11 +3,14 @@ import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-svelte";
 import Page from "./+page.svelte";
 
-describe.skip("/+page.svelte", () => {
+describe("/+page.svelte", () => {
   it("should render h1", async () => {
     render(Page);
 
-    const heading = page.getByRole("heading", { level: 2 });
-    await expect.element(heading).toBeInTheDocument();
+    const heading = page.getByRole("heading", { level: 1 });
+    await Promise.all([
+      expect.element(heading).toBeInTheDocument(),
+      expect.element(heading).toContainHTML("How to play Sverdle")
+    ]);
   });
 });

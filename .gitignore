@@ -33,6 +33,7 @@ dist/
 # playwright
 test-results/
 test-reports/
+**/__screenshots__/**
 
 # vscode
 .vscode/**
