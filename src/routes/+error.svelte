@@ -1,9 +1,10 @@
 <script lang="ts">
   import { page } from "$app/state";
+  import { m } from "$lib/paraglide/messages";
 </script>
 
 <svelte:head>
-  <title>Error {page.status}</title>
+  <title>{m.error()} {page.status}</title>
 </svelte:head>
 
 <div class="flex h-[75vh] w-full flex-col items-center justify-center">

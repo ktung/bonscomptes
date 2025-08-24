@@ -1,4 +1,22 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
-  "hello_world": "Hello, {name} from en!"
+  "title": "Bons Comptes",
+  "description": "Because Bons Comptes make good friends.",
+  "features_title": "Features",
+  "features_description": "BonComptes is a simple and free app for managing shared expenses with friends, roommates, or family. Create groups, add expenses, and let the app take care of everything else!",
+  "features_noads": "No advertising",
+  "features_faircentsdistribution": "Automatic redistribution of cents",
+  "features_autodeletedata": "Automatic deletion of inactive groups",
+  "features_multicurrency": "Multi-currency management",
+  "features_attachments": "Adding attachments",
+  "features_exportcsv": "CSV Export",
+  "features_noaccount": "No account required",
+  "features_activity_timeline": "History (group timeline)",
+  "error": "Error",
+  "btn_create_group": "Create a new group",
+  "title_create_group": "Create a new group",
+  "add_participant": "Add a participant",
+  "expenses": "Expenses",
+  "balance": "Balance",
+  "settings": "Settings"
 }
