@@ -1,5 +1,6 @@
 <script lang="ts">
   import { browser } from "$app/environment";
+  import { m } from "$lib/paraglide/messages.js";
   import { createReimbursement } from "$lib/remote/expenses.remote.js";
   import { MyGroups } from "$lib/store/my-groups.svelte.js";
   import { format } from "$lib/utils/currency.js";
@@ -54,8 +55,8 @@
   </section>
 
   <section>
-    <h2>Rembrousements suggérés</h2>
-    {#each suggestedReimbursements as suggestedReimbursement (`${suggestedReimbursement.from.participantId}-${suggestedReimbursement.to.participantId}`)}
+    <h2>{m.suggestedReimbursements()}</h2>
+    {#each suggestedReimbursements as suggestedReimbursement (`${suggestedReimbursement.from.participantId}-${suggestedReimbursement.to.participantId}-${suggestedReimbursement.amount}`)}
       <div>
         {suggestedReimbursement.from.participantName} doit à {suggestedReimbursement.to
           .participantName}
