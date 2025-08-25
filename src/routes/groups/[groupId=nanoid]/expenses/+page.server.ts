@@ -1,6 +1,7 @@
 import { error } from "@sveltejs/kit";
 import { mockGroupData } from "$lib/mocks/mocks";
 import { findUniqueIncludeParticipants } from "$lib/server/db/group";
+import { format } from "$lib/utils/currency";
 import type { PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async ({ params }) => {
@@ -20,7 +21,7 @@ export const load: PageServerLoad = async ({ params }) => {
       expenses: group.expenses.map((expense) => ({
         id: expense.id,
         name: expense.name,
-        amount: (expense.amount / 100).toFixed(2),
+        amount: format(expense.amount),
         expenseDate: expense.expenseDate
       }))
     }
