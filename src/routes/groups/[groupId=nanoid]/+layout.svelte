@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { dev } from "$app/environment";
   import { page } from "$app/state";
   import CopiableText from "$lib/components/copiable-text.svelte";
   import { m } from "$lib/paraglide/messages.js";
@@ -26,14 +25,11 @@
         href="/groups/{group.id}/balances"
         class:menu-active={page.url.pathname === `/groups/${group.id}/balances`}>{m.balance()}</a>
     </li>
-    {#if dev}
-      <li>
-        <a
-          href="/groups/{group.id}/settings"
-          class:menu-active={page.url.pathname === `/groups/${group.id}/settings`}
-          >{m.settings()}</a>
-      </li>
-    {/if}
+    <li>
+      <a
+        href="/groups/{group.id}/settings"
+        class:menu-active={page.url.pathname === `/groups/${group.id}/settings`}>{m.settings()}</a>
+    </li>
   </ul>
 
   {@render children()}
