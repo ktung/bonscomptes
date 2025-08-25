@@ -2,6 +2,7 @@
   import { Trash2 } from "@lucide/svelte";
   import { applyAction, enhance } from "$app/forms";
   import { goto } from "$app/navigation";
+  import PersonIcon from "$lib/components/icons/PersonIcon.svelte";
   import { m } from "$lib/paraglide/messages";
   import type { Snapshot } from "./$types";
 
@@ -49,7 +50,7 @@
       };
     }}>
     <fieldset class="fieldset bg-base-200 border-base-300 rounded-box w-xs border p-4">
-      <label class="label" for="name">Group Name <span class="text-error">*</span></label>
+      <label class="label" for="name">Group Name <span class="text-red-400">*</span></label>
       <input
         class="input"
         type="text"
@@ -73,20 +74,7 @@
           <div class="join">
             <div>
               <label class="input validator join-item">
-                <svg
-                  class="h-[1em] opacity-50"
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 24 24">
-                  <g
-                    stroke-linejoin="round"
-                    stroke-linecap="round"
-                    stroke-width="2.5"
-                    fill="none"
-                    stroke="currentColor">
-                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
-                    <circle cx="12" cy="7" r="4"></circle>
-                  </g>
-                </svg>
+                <PersonIcon />
                 <input
                   type="text"
                   name="participants"

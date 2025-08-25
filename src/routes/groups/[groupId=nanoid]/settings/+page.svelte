@@ -37,7 +37,7 @@
 
   <form method="POST" use:enhance>
     <fieldset class="fieldset bg-base-200 border-base-300 rounded-box w-xs border p-4">
-      <label for="name">Name <span class="text-error">*</span></label>
+      <label for="name">Name <span class="text-red-400">*</span></label>
       <input
         id="name"
         class="input"
@@ -62,7 +62,7 @@
         <span class="text-error">{$errors.description}</span>
       {/if}
 
-      <label for="deletionDate">Deletion date <span class="text-error">*</span></label>
+      <label for="deletionDate">Deletion date <span class="text-red-400">*</span></label>
       <input
         id="deletionDate"
         class="input"

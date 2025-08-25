@@ -13,9 +13,9 @@
   <h1>{group.name}</h1>
   <form method="POST">
     <fieldset class="fieldset bg-base-200 border-base-300 border p-4">
-      <label class="label" for="name">Name <span class="text-error">*</span></label>
+      <label class="label" for="name">Name <span class="text-red-400">*</span></label>
       <input class="input" type="text" id="name" name="name" placeholder="E.g. Drinks" required />
-      <label class="label" for="amount">Amount <span class="text-error">*</span></label>
+      <label class="label" for="amount">Amount <span class="text-red-400">*</span></label>
       <input
         class="input"
         type="number"
@@ -26,16 +26,16 @@
         max="999999.99"
         step="0.01"
         required />
-      <label class="label" for="date">Date <span class="text-error">*</span></label>
+      <label class="label" for="date">Date <span class="text-red-400">*</span></label>
       <input class="input" type="date" id="date" name="expenseDate" value={today} required />
-      <label class="label" for="paidBy">Paid By <span class="text-error">*</span></label>
+      <label class="label" for="paidBy">Paid By <span class="text-red-400">*</span></label>
       <select name="paidBy" id="paidBy" required>
         {#each group.participants as participant (participant.id)}
           <option value={participant.id}>{participant.name}</option>
         {/each}
       </select>
 
-      <label class="label" for="splitMode">Split mode <span class="text-error">*</span></label>
+      <label class="label" for="splitMode">Split mode <span class="text-red-400">*</span></label>
       <select name="splitMode" id="splitMode">
         <option>EVENLY</option>
       </select>
