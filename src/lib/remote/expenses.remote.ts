@@ -22,30 +22,34 @@ const createReimbursementSchema = v.object({
   groupId: v.string(),
   participantIdFrom: v.string(),
   participantIdTo: v.string(),
-  amount: v.number()
+  amount: v.pipe(v.number(), v.maxValue(0))
 });
 export const createReimbursement = command(createReimbursementSchema, async (data) => {
+  logger.info("Creating reimbursement with data:", data);
+
   const result = await prisma.expense.create({
     data: {
       id: randomId(),
-      amount: -1 * data.amount,
+      amount: data.amount,
       name: "Reimbursement",
       splitMode: SplitMode.BY_AMOUNT,
       groupId: data.groupId,
       paidById: data.participantIdFrom,
       expenseSplits: {
-        create: [
-          {
-            participantId: data.participantIdFrom,
-            participantShare: data.amount,
-            participantAmount: data.amount
-          },
-          {
-            participantId: data.participantIdTo,
-            participantShare: data.amount,
-            participantAmount: data.amount
-          }
-        ]
+        createMany: {
+          data: [
+            {
+              participantId: data.participantIdFrom,
+              participantShare: -data.amount,
+              participantAmount: -data.amount
+            },
+            {
+              participantId: data.participantIdTo,
+              participantShare: data.amount,
+              participantAmount: data.amount
+            }
+          ]
+        }
       }
     }
   });

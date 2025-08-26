@@ -1,3 +1,4 @@
+import type { SuggestedReimbursementType } from "$lib/schemas";
 import { findManyByGroupId } from "$lib/server/db/expense";
 import { findMany } from "$lib/server/db/participant";
 import { logger } from "$lib/utils/logger";
@@ -25,7 +26,6 @@ export const load: PageServerLoad = async ({ params }) => {
     };
   });
 
-  logger.info("participantsWithBalance", participantsWithBalance);
   const suggestedReimbursements = computeSuggestedReimbursements(participantsWithBalance);
   logger.info(suggestedReimbursements);
   return {
@@ -35,44 +35,52 @@ export const load: PageServerLoad = async ({ params }) => {
   };
 };
 
-const computeSuggestedReimbursements = (participantsWithBalance) => {
-  // TODO TS
-  let participantsWithBalanceOrderByBalances = structuredClone(participantsWithBalance).sort(
-    (a, b) => a.balance - b.balance
-  );
-  logger.info("participantsWithBalanceOrderByBalances", participantsWithBalanceOrderByBalances);
-  const suggestedReimbursements = [];
-  participantsWithBalanceOrderByBalances.forEach((p) => {
-    const mostCreditor =
+type ParticipantWithBalance = {
+  id: string;
+  name: string;
+  balance: number;
+  centsCorrection: number;
+};
+
+const computeSuggestedReimbursements = (participantsWithBalance: ParticipantWithBalance[]) => {
+  // validate input
+  const totalBalance = participantsWithBalance.reduce((acc, p) => acc + p.balance, 0);
+  if (totalBalance !== 0) {
+    logger.error("Total balance is not zero", totalBalance);
+    throw new Error("Total balance is not zero");
+  }
+
+  const suggestedReimbursements: SuggestedReimbursementType[] = [];
+  let participantsWithBalanceOrderByBalances = structuredClone(participantsWithBalance);
+  for (let i = 0; i < participantsWithBalance.length; i++) {
+    participantsWithBalanceOrderByBalances = participantsWithBalanceOrderByBalances.sort(
+      (a, b) => a.balance - b.balance
+    );
+    const minDebtor = participantsWithBalanceOrderByBalances.findLast((p) => p.balance < 0);
+    const maxCreditor =
       participantsWithBalanceOrderByBalances[participantsWithBalanceOrderByBalances.length - 1];
-    if (p.id === mostCreditor.id && p.balance === mostCreditor.balance) {
-      return;
+    if (!minDebtor || maxCreditor.balance <= 0) {
+      break;
     }
 
-    const newBalance = mostCreditor.balance + p.balance;
-    if (newBalance < 0) {
-      // logger.error("newBalance is negative", newBalance);
-      // throw error(500);
-    } else if (newBalance === 0) {
-      participantsWithBalanceOrderByBalances = participantsWithBalanceOrderByBalances.splice(
-        participantsWithBalanceOrderByBalances.length - 1,
-        1
-      );
-    } else {
-      mostCreditor.balance = newBalance;
-    }
+    const reimbursementAmount =
+      maxCreditor.balance > Math.abs(minDebtor.balance) ? minDebtor.balance : -maxCreditor.balance;
     suggestedReimbursements.push({
       from: {
-        participantId: p.id,
-        participantName: p.name
+        participantId: minDebtor.id,
+        participantName: minDebtor.name
       },
       to: {
-        participantId: mostCreditor.id,
-        participantName: mostCreditor.name
+        participantId: maxCreditor.id,
+        participantName: maxCreditor.name
       },
-      amount: p.balance
+      amount: reimbursementAmount
     });
-  });
+    logger.info("Reimbursement", { reimbursementAmount, from: minDebtor, to: maxCreditor });
+
+    minDebtor.balance -= reimbursementAmount;
+    maxCreditor.balance += reimbursementAmount;
+  }
 
   return suggestedReimbursements;
 };
