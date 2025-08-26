@@ -72,7 +72,7 @@
     "dotenv": "^17.2.1",
     "nanoid": "^5.1.5",
     "prisma": "^6.14.0",
-    "svelte": "^5.38.2",
+    "svelte": "^5.38.3",
     "sveltekit-superforms": "^2.27.1",
     "tailwindcss": "^4.1.12",
     "valibot": "^1.1.0",
