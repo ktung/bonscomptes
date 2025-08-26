@@ -19,10 +19,10 @@
       participantsWithBalance.find((p) => p.id === currentParticipantId)?.balance ?? 0;
   }
 
-  function sendReimbursement(participantTo: string, amount: number) {
-    createReimbursement({
+  async function sendReimbursement(participantFrom: string, participantTo: string, amount: number) {
+    await createReimbursement({
       groupId: groupId,
-      participantIdFrom: currentParticipantId,
+      participantIdFrom: participantFrom,
       participantIdTo: participantTo,
       amount: amount
     });
@@ -65,6 +65,7 @@
           class="btn btn-primary"
           onclick={() =>
             sendReimbursement(
+              suggestedReimbursement.from.participantId,
               suggestedReimbursement.to.participantId,
               suggestedReimbursement.amount
             )}>Mark as paid</button>

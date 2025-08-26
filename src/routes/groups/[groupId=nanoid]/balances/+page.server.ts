@@ -40,7 +40,7 @@ type ParticipantWithBalance = {
   name: string;
   balance: number;
   centsCorrection: number;
-}
+};
 
 const computeSuggestedReimbursements = (participantsWithBalance: ParticipantWithBalance[]) => {
   // validate input
@@ -57,12 +57,14 @@ const computeSuggestedReimbursements = (participantsWithBalance: ParticipantWith
       (a, b) => a.balance - b.balance
     );
     const minDebtor = participantsWithBalanceOrderByBalances.findLast((p) => p.balance < 0);
-    const maxCreditor = participantsWithBalanceOrderByBalances[participantsWithBalanceOrderByBalances.length - 1];
+    const maxCreditor =
+      participantsWithBalanceOrderByBalances[participantsWithBalanceOrderByBalances.length - 1];
     if (!minDebtor || maxCreditor.balance <= 0) {
       break;
     }
 
-    const reimbursementAmount = (maxCreditor.balance > Math.abs(minDebtor.balance)) ? minDebtor.balance : -maxCreditor.balance
+    const reimbursementAmount =
+      maxCreditor.balance > Math.abs(minDebtor.balance) ? minDebtor.balance : -maxCreditor.balance;
     suggestedReimbursements.push({
       from: {
         participantId: minDebtor.id,
@@ -73,7 +75,7 @@ const computeSuggestedReimbursements = (participantsWithBalance: ParticipantWith
         participantName: maxCreditor.name
       },
       amount: reimbursementAmount
-    })
+    });
     logger.info("Reimbursement", { reimbursementAmount, from: minDebtor, to: maxCreditor });
 
     minDebtor.balance -= reimbursementAmount;
