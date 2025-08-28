@@ -59,22 +59,28 @@ jobs:
   e2e-test:
     needs: unit-test
     runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.55.0-noble
+      options: --user 1001
     steps:
       - uses: actions/checkout@v5
       - *step-setup-pnpm
       - *step-setup-node
       - *step-install-dependencies
-      - name: Install Playwright Browsers
-        run: |
-          pnpx playwright install --with-deps
-          pnpm exec playwright install
 
       - name: Integration tests
         run: pnpm run test:unit --project client
+      - name: Sanitize github ref_name
+        run: |
+          RAW_REF=${{ github.event_name == 'pull_request' && github.head_ref || github.ref_name }}
+          SANITIZED_REF=$(echo "$RAW_REF" | sed 's/\//-/g')
+          echo "SANITIZED_REF=$SANITIZED_REF" >> $GITHUB_ENV
       - name: E2E tests
         run: pnpm run test:e2e
         env:
-          DATABASE_URL: "prisma+postgres://localhost"
+          CI: true
+          E2E_TEST_URL: "https://bonscomptes-git-${{env.SANITIZED_REF}}-ktungs-projects.vercel.app/"
+          VERCEL_PROTECTION_BYPASS: ${{ secrets.VERCEL_PROTECTION_BYPASS }}
 
       - uses: actions/upload-artifact@v4
         with:
