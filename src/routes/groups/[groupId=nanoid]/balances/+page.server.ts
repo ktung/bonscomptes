@@ -63,8 +63,7 @@ const computeSuggestedReimbursements = (participantsWithBalance: ParticipantWith
       break;
     }
 
-    const reimbursementAmount =
-      maxCreditor.balance > Math.abs(minDebtor.balance) ? minDebtor.balance : -maxCreditor.balance;
+    const reimbursementAmount = Math.min(minDebtor.balance, -maxCreditor.balance);
     suggestedReimbursements.push({
       from: {
         participantId: minDebtor.id,
