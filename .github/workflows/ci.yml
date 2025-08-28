@@ -14,30 +14,36 @@ jobs:
     with:
       actor: ${{ github.actor }}
 
-  ci:
-    name: ci
+  unit-test:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        node-version: [22]
     steps:
       - uses: actions/checkout@v5
-      - name: Setup pnpm
+      - &step-setup-pnpm
+        name: Setup pnpm
         uses: pnpm/action-setup@v4
-      - name: Setup Node ${{ matrix.node-version }}
+      - &step-setup-node
+        name: Setup Node 22
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ matrix.node-version }}
+          node-version: 22
           cache: "pnpm"
           cache-dependency-path: "**/pnpm-lock.yaml"
-
-      - name: Install dependencies
+      - &step-install-dependencies
+        name: Install dependencies
         run: |
           pnpm install --frozen-lockfile
-      - name: Install Playwright Browsers
-        run: |
-          pnpx playwright install --with-deps
-          pnpm exec playwright install
+
+      - name: Test
+        run: pnpm test:unit --project server
+
+  ci:
+    needs: unit-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - *step-setup-pnpm
+      - *step-setup-node
+      - *step-install-dependencies
 
       - name: Lint project
         run: pnpm run lint
@@ -45,17 +51,40 @@ jobs:
         run: pnpm run build
         env:
           DATABASE_URL: "prisma+postgres://localhost"
-      - name: Test
-        run: pnpm run test
-        env:
-          DATABASE_URL: "prisma+postgres://localhost"
 
       - name: Check outdated
         run: |
           pnpm outdated --format list --long >> $GITHUB_STEP_SUMMARY || true
 
+  e2e-test:
+    needs: unit-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - *step-setup-pnpm
+      - *step-setup-node
+      - *step-install-dependencies
+      - name: Install Playwright Browsers
+        run: |
+          pnpx playwright install --with-deps
+          pnpm exec playwright install
+
+      - name: Integration tests
+        run: pnpm run test:unit --project client
+      - name: E2E tests
+        run: pnpm run test:e2e
+        env:
+          DATABASE_URL: "prisma+postgres://localhost"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: e2e-reports
+          path: |
+            test-reports/
+            test-results/
+
   dependabot:
-    needs: [ci]
+    needs: [ci, e2e-test]
     runs-on: ubuntu-latest
     if: ${{ github.actor == 'dependabot[bot]' && github.event_name == 'pull_request'}}
     permissions:
