@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { resolve } from "$app/paths";
   import { page } from "$app/state";
   import CopiableText from "$lib/components/copiable-text.svelte";
   import { m } from "$lib/paraglide/messages.js";
@@ -17,17 +18,17 @@
   <ul class="menu menu-horizontal bg-base-200 rounded-box">
     <li>
       <a
-        href="/groups/{group.id}/expenses"
+        href={resolve("/groups/[groupId=nanoid]/expenses", { groupId: group.id })}
         class:menu-active={page.url.pathname === `/groups/${group.id}/expenses`}>{m.expenses()}</a>
     </li>
     <li>
       <a
-        href="/groups/{group.id}/balances"
+        href={resolve("/groups/[groupId=nanoid]/balances", { groupId: group.id })}
         class:menu-active={page.url.pathname === `/groups/${group.id}/balances`}>{m.balance()}</a>
     </li>
     <li>
       <a
-        href="/groups/{group.id}/settings"
+        href={resolve("/groups/[groupId=nanoid]/settings", { groupId: group.id })}
         class:menu-active={page.url.pathname === `/groups/${group.id}/settings`}>{m.settings()}</a>
     </li>
   </ul>

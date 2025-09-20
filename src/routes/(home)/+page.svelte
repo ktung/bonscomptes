@@ -1,5 +1,6 @@
 <script lang="ts">
   import { browser } from "$app/environment";
+  import { resolve } from "$app/paths";
   import { m } from "$lib/paraglide/messages";
   import { getGroupsName } from "$lib/remote/groups.remote";
   import { MyGroups } from "$lib/store/my-groups.svelte";
@@ -32,7 +33,7 @@
       {/snippet}
 
       {#each await getGroupsName(Array.from(myGroupsIds)) as group (group.id)}
-        <a href="/groups/{group.id}">
+        <a href={resolve("/groups/[groupId=nanoid]", { groupId: group.id })}>
           <div class="card bg-base-100 card-border border-base-300 w-full p-4">
             {group.name}
           </div>
@@ -41,7 +42,7 @@
     </svelte:boundary>
   </div>
   <button class="btn btn-md btn-primary my-4"
-    ><a href="/groups/create">{m.btn_create_group()}</a></button>
+    ><a href={resolve("/groups/create")}>{m.btn_create_group()}</a></button>
 </section>
 
 <Features />

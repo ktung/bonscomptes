@@ -1,5 +1,6 @@
 <script lang="ts">
   import { browser } from "$app/environment";
+  import { resolve } from "$app/paths";
   import { getLocale } from "$lib/paraglide/runtime.js";
   import { MyGroups } from "$lib/store/my-groups.svelte.js";
 
@@ -29,7 +30,11 @@
   <ol>
     {#each group.expenses as expense (expense.id)}
       <li>
-        <a href="/groups/{group.id}/expenses/{expense.id}/edit"
+        <a
+          href={resolve("/groups/[groupId=nanoid]/expenses/[expenseId=nanoid]/edit", {
+            groupId: group.id,
+            expenseId: expense.id
+          })}
           >{expense.name} - {expense.amount}
           {expense.expenseDate.toLocaleDateString(getLocale(), { dateStyle: "full" })}</a>
       </li>
@@ -49,7 +54,9 @@
   {/each} -->
 
   <button class="btn btn-primary"
-    ><a href="/groups/{group.id}/expenses/create">Add expense</a></button>
+    ><a href={resolve("/groups/[groupId=nanoid]/expenses/create", { groupId: group.id })}
+      >Add expense</a
+    ></button>
 </div>
 
 <style>
