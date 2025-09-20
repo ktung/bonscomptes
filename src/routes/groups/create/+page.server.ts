@@ -1,4 +1,5 @@
 import { redirect } from "@sveltejs/kit";
+import { resolve } from "$app/paths";
 import { create } from "$lib/server/db/group";
 import { logger } from "$lib/utils/logger";
 import { randomId } from "$lib/utils/randomid";
@@ -30,6 +31,6 @@ export const actions = {
     };
     const result = await create(groupData);
 
-    throw redirect(303, `/groups/${result.id}`);
+    throw redirect(303, resolve("/groups/[groupId=nanoid]", { groupId: result.id }));
   }
 } satisfies Actions;

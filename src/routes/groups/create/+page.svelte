@@ -43,6 +43,7 @@
       return async ({ result }) => {
         isLoading = false;
         if (result.type === "redirect") {
+          // eslint-disable-next-line svelte/no-navigation-without-resolve -- url already resolved in the form action
           goto(result.location);
         } else {
           await applyAction(result);
