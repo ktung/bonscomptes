@@ -29,6 +29,7 @@ export const load: PageServerLoad = async ({ params }) => {
   const form = await superValidate(group, valibot(formSchema));
 
   return {
+    groupId,
     form
   };
 };

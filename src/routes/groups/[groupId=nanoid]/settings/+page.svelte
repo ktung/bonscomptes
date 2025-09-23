@@ -2,6 +2,7 @@
   import { page } from "$app/state";
   import ErrorIcon from "$lib/components/icons/ErrorIcon.svelte";
   import SuccessIcon from "$lib/components/icons/SuccessIcon.svelte";
+  import UserSelector from "$lib/components/user-selector.svelte";
   import { dateProxy, superForm } from "sveltekit-superforms";
 
   const { data } = $props();
@@ -19,6 +20,8 @@
 
 <section>
   <div>Settings</div>
+
+  <UserSelector groupId={data.groupId} />
 
   {#if $message}
     <div

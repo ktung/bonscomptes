@@ -1,12 +1,17 @@
 <script lang="ts">
+  import { browser } from "$app/environment";
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
   import CopiableText from "$lib/components/copiable-text.svelte";
+  import UserSelector from "$lib/components/user-selector.svelte";
   import { m } from "$lib/paraglide/messages.js";
+  import { MyGroups } from "$lib/store/my-groups.svelte";
 
   const { data, children } = $props();
 
   const { group } = data;
+
+  let activeUser = browser ? MyGroups.getGroupUserId(group.id) : null;
 </script>
 
 <div class="mx-auto w-fit">
@@ -14,6 +19,10 @@
     <h1>{group.name}</h1>
     <CopiableText text="{page.url.origin}/groups/{group.id}" />
   </section>
+
+  {#if !activeUser}
+    <UserSelector groupId={group.id} />
+  {/if}
 
   <ul class="menu menu-horizontal bg-base-200 rounded-box">
     <li>
