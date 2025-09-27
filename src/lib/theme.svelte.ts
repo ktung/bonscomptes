@@ -1,40 +1,40 @@
 import { browser } from "$app/environment";
 
-let theme = $state(getLocalTheme() ?? getSystemTheme() ?? "light");
+class ThemeManager {
+  private theme: string;
 
-$effect.root(() => {
-  $effect(() => {
+  constructor() {
+    this.theme = $state(this.getInitialTheme());
+  }
+
+  public toggleTheme() {
+    this.theme = this.theme === "light" ? "dark" : "light";
     if (browser) {
-      localStorage.setItem("theme", theme);
-
-      if (!document.startViewTransition) {
-        document.documentElement.dataset.theme = theme;
-        return;
-      }
-
-      document.startViewTransition(() => {
-        document.documentElement.dataset.theme = theme;
-      });
+      localStorage.setItem("theme", this.theme);
+      this.updateDom();
     }
-  });
-});
+  }
 
-export function toggleTheme() {
-  theme = theme === "light" ? "dark" : "light";
+  private updateDom() {
+    if (!document.startViewTransition) {
+      document.documentElement.dataset.theme = this.theme;
+      return;
+    }
 
-  if (browser) {
-    localStorage.setItem("theme", theme);
+    document.startViewTransition(() => {
+      document.documentElement.dataset.theme = this.theme;
+    });
+  }
+
+  private getInitialTheme(): string {
+    if (browser) {
+      return (localStorage.getItem("theme") ??
+        window.matchMedia("(prefers-color-scheme: dark").matches)
+        ? "dark"
+        : "light";
+    }
+    return "light";
   }
 }
 
-function getLocalTheme() {
-  if (browser) {
-    return localStorage.getItem("theme");
-  }
-}
-
-function getSystemTheme() {
-  if (browser) {
-    return window.matchMedia("(prefers-color-scheme: dark").matches ? "dark" : "light";
-  }
-}
+export const themeManager = new ThemeManager();
