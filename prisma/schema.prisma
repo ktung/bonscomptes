@@ -22,13 +22,12 @@ model Group {
 }
 
 model Participant {
-  id              String         @id
-  name            String
-  group           Group          @relation(fields: [groupId], references: [id], onDelete: Cascade)
-  groupId         String
-  expensesPaidBy  Expense[]
-  expenseSplits   ExpenseSplit[]
-  centsCorrection Int            @default(0)
+  id             String         @id
+  name           String
+  group          Group          @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  groupId        String
+  expensesPaidBy Expense[]
+  expenseSplits  ExpenseSplit[]
 }
 
 enum SplitMode {

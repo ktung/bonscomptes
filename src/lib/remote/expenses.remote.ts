@@ -22,7 +22,7 @@ const createReimbursementSchema = v.object({
   groupId: v.string(),
   participantIdFrom: v.string(),
   participantIdTo: v.string(),
-  amount: v.pipe(v.number(), v.maxValue(0))
+  amount: v.pipe(v.number(), v.minValue(1))
 });
 export const createReimbursement = command(createReimbursementSchema, async (data) => {
   logger.info("Creating reimbursement with data:", data);
@@ -30,7 +30,7 @@ export const createReimbursement = command(createReimbursementSchema, async (dat
   const result = await prisma.expense.create({
     data: {
       id: randomId(),
-      amount: data.amount,
+      amount: -data.amount,
       name: "Reimbursement",
       splitMode: SplitMode.BY_AMOUNT,
       groupId: data.groupId,
@@ -40,13 +40,13 @@ export const createReimbursement = command(createReimbursementSchema, async (dat
           data: [
             {
               participantId: data.participantIdFrom,
-              participantShare: -data.amount,
-              participantAmount: -data.amount
+              participantShare: data.amount,
+              participantAmount: data.amount
             },
             {
               participantId: data.participantIdTo,
-              participantShare: data.amount,
-              participantAmount: data.amount
+              participantShare: -data.amount,
+              participantAmount: -data.amount
             }
           ]
         }

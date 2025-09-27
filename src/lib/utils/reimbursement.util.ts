@@ -5,7 +5,6 @@ export type ParticipantWithBalance = {
   id: string;
   name: string;
   balance: number;
-  centsCorrection: number;
 };
 
 export function computeSuggestedReimbursements(
@@ -14,7 +13,7 @@ export function computeSuggestedReimbursements(
   // validate input
   const totalBalance = participantsWithBalance.reduce((acc, p) => acc + p.balance, 0);
   if (totalBalance !== 0) {
-    logger.error("Total balance is not zero", totalBalance);
+    logger.error("Total balance is not zero", totalBalance, participantsWithBalance);
     throw new Error("Total balance is not zero");
   }
 
@@ -31,7 +30,7 @@ export function computeSuggestedReimbursements(
       break;
     }
 
-    const reimbursementAmount = Math.min(minDebtor.balance, -maxCreditor.balance);
+    const reimbursementAmount = Math.min(-minDebtor.balance, maxCreditor.balance);
     suggestedReimbursements.push({
       from: {
         participantId: minDebtor.id,
@@ -45,8 +44,8 @@ export function computeSuggestedReimbursements(
     });
     logger.info("Reimbursement", { reimbursementAmount, from: minDebtor, to: maxCreditor });
 
-    minDebtor.balance -= reimbursementAmount;
-    maxCreditor.balance += reimbursementAmount;
+    minDebtor.balance += reimbursementAmount;
+    maxCreditor.balance -= reimbursementAmount;
   }
 
   return suggestedReimbursements;
