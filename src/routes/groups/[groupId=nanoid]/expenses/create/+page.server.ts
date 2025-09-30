@@ -1,6 +1,7 @@
 import { error, fail, redirect } from "@sveltejs/kit";
 import { create } from "$lib/server/db/expense";
 import { findManyIncludeAll } from "$lib/server/db/group";
+import { computeExpenseSplits } from "$lib/services/expense.service";
 import { logger } from "$lib/utils/logger";
 import { randomId } from "$lib/utils/randomid";
 import { SplitMode } from "../../../../../generated/prisma/enums";
@@ -37,12 +38,12 @@ export const actions: Actions = {
       return fail(422, "Creditor should be in the split list");
     }
 
-    const expenseSplits = computeExpenseSplits(
-      expenseAmount,
-      splitMode,
-      paidBy,
-      splitParticipantsIds
-    );
+    let expenseSplits;
+    try {
+      expenseSplits = computeExpenseSplits(expenseAmount, splitMode, paidBy, splitParticipantsIds);
+    } catch (error) {
+      return fail(422, error);
+    }
 
     const expenseData = {
       id: randomId(),
@@ -71,42 +72,3 @@ export const actions: Actions = {
     throw redirect(303, `/groups/${createExpenseResult.groupId}`);
   }
 } satisfies Actions;
-
-const computeExpenseSplits = (
-  amount: number,
-  splitMode: SplitMode,
-  paidBy: string,
-  splitParticipantsIds: string[]
-) => {
-  if (splitMode !== SplitMode.EVENLY) {
-    throw fail(422, "SplitMode not supported");
-  }
-
-  const participantsIds = shuffle(splitParticipantsIds);
-
-  const evenlySharedAmount = Math.floor(amount / participantsIds.length);
-  let centsCorrection = amount - Math.abs(evenlySharedAmount) * participantsIds.length;
-  logger.info("centsCorrection", centsCorrection);
-  const result = participantsIds.map((id) => {
-    const split = {
-      participantId: id,
-      participantShare: 1,
-      participantAmount:
-        id === paidBy
-          ? amount - evenlySharedAmount
-          : -1 * (evenlySharedAmount + (centsCorrection > 0 ? 1 : 0))
-    };
-    centsCorrection--;
-    return split;
-  });
-  logger.info("result", result);
-  return { splits: result };
-};
-
-const shuffle = (list: string[]): string[] => {
-  for (let i = list.length - 1; i >= 1; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [list[i], list[j]] = [list[j], list[i]];
-  }
-  return list;
-};

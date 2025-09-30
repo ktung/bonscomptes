@@ -1,7 +1,7 @@
 <script lang="ts">
   import { browser } from "$app/environment";
   import { m } from "$lib/paraglide/messages.js";
-  import { createReimbursement } from "$lib/remote/expenses.remote.js";
+  import { createReimbursement } from "$lib/remote/expenses.remote";
   import { MyGroups } from "$lib/store/my-groups.svelte.js";
   import { format } from "$lib/utils/currency.js";
 
