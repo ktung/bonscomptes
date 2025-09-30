@@ -59,7 +59,7 @@
   },
   "dependencies": {
     "@fontsource/fira-mono": "^5.2.7",
-    "@inlang/paraglide-js": "^2.3.2",
+    "@inlang/paraglide-js": "^2.4.0",
     "@lucide/svelte": "^0.544.0",
     "@neoconfetti/svelte": "^2.2.2",
     "@prisma/client": "^6.16.2",
