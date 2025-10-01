@@ -69,8 +69,8 @@
         name="description"
         placeholder="Description" />
 
+      <div>Participants</div>
       <div>
-        <label for="participants">Participants</label>
         {#each participants, i}
           <div class="join">
             <div>
