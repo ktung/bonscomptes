@@ -1,8 +1,11 @@
 <script lang="ts">
+  import { Trash2 } from "@lucide/svelte";
   import { page } from "$app/state";
   import ErrorIcon from "$lib/components/icons/ErrorIcon.svelte";
+  import PersonIcon from "$lib/components/icons/PersonIcon.svelte";
   import SuccessIcon from "$lib/components/icons/SuccessIcon.svelte";
   import UserSelector from "$lib/components/user-selector.svelte";
+  import { m } from "$lib/paraglide/messages.js";
   import { dateProxy, superForm } from "sveltekit-superforms";
 
   const { data } = $props();
@@ -12,6 +15,28 @@
     resetForm: false
   });
   const proxyDeletionDate = dateProxy(form, "deletionDate", { format: "date-utc" });
+
+  function removeParticipant(ev: MouseEvent, index: number) {
+    ev.preventDefault();
+    if ($form.participantIds[index]) {
+      return;
+    }
+    form.update(($form) => {
+      $form.participantIds.splice(index, 1);
+      $form.participants.splice(index, 1);
+      return $form;
+    });
+  }
+
+  function addParticipant(ev: MouseEvent) {
+    ev.preventDefault();
+
+    form.update(($form) => {
+      $form.participantIds.push(undefined);
+      $form.participants.push("");
+      return $form;
+    });
+  }
 </script>
 
 <svelte:head>
@@ -78,6 +103,39 @@
       {#if $errors.name}
         <span class="text-error">{$errors.deletionDate}</span>
       {/if}
+
+      <div>Participants</div>
+      <div>
+        {#each $form.participants, i}
+          <div class="join">
+            <div>
+              <label class="input validator join-item">
+                <PersonIcon />
+                <input type="hidden" name="participantIds" value={$form.participantIds[i]} />
+                <input
+                  type="text"
+                  name="participants"
+                  bind:value={$form.participants[i]}
+                  required
+                  placeholder="Username"
+                  pattern="[A-Za-z][A-Za-z0-9\- é]*"
+                  minlength="3"
+                  maxlength="30"
+                  title="Only letters, numbers or dash" />
+              </label>
+              <p class="validator-hint">Must be 3 to 30 characters</p>
+            </div>
+            {#if $form.participantIds[i] === undefined}
+              <button
+                class="btn btn-neutral"
+                onclick={(ev) => removeParticipant(ev, i)}
+                disabled={$form.participants.length <= 2}><Trash2 /></button>
+            {/if}
+          </div>
+        {/each}
+
+        <button class="btn btn-neutral" onclick={addParticipant}>{m.add_participant()}</button>
+      </div>
 
       <button class="btn btn-primary" disabled={$delayed}>Submit</button>
     </fieldset>
