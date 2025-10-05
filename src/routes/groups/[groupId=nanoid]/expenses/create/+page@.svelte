@@ -38,6 +38,9 @@
       <label class="label" for="splitMode">Split mode <span class="text-red-400">*</span></label>
       <select name="splitMode" id="splitMode">
         <option>EVENLY</option>
+        <option>BY_AMOUNT</option>
+        <option>BY_PERCENTAGE</option>
+        <option>BY_SHARES</option>
       </select>
 
       <fieldset class="fieldset bg-base-200 border-base-300 rounded-box w-md border p-4">
@@ -50,6 +53,14 @@
               value={participant.id}
               checked />
             <label for="split-participant-{participant.id}">{participant.name}</label>
+            <input
+              type="number"
+              class="input"
+              name="splitParticipantShare"
+              placeholder="1.00"
+              min="0"
+              max="999999.99"
+              step="0.01" />
           </div>
         {/each}
       </fieldset>

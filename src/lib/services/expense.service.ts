@@ -6,18 +6,42 @@ export const computeExpenseSplits = (
   amount: number,
   splitMode: SplitMode,
   paidBy: string,
-  splitParticipantsIds: string[]
+  splitParticipantsIds: string[],
+  splitParticipantShare: number[]
 ) => {
-  if (splitMode !== SplitMode.EVENLY) {
-    throw Error("SplitMode not supported");
-  }
   if (splitParticipantsIds.length < 2) {
     throw Error("Should contain at least 2 participants");
   }
   if (!splitParticipantsIds.includes(paidBy)) {
     throw Error("Payer should be a participant");
   }
+  const participantsSplit = splitParticipantsIds.map((id, index) => ({
+    participantId: id,
+    share:
+      splitMode === SplitMode.BY_AMOUNT
+        ? splitParticipantShare[index] * 100
+        : splitParticipantShare[index]
+  }));
 
+  switch (splitMode) {
+    case SplitMode.EVENLY:
+      return computeExpenseSplitsEvenly(amount, paidBy, splitParticipantsIds);
+    case SplitMode.BY_AMOUNT:
+      return computeExpenseSplitsByAmount(amount, paidBy, participantsSplit);
+    case SplitMode.BY_PERCENTAGE:
+      return computeExpenseSplitsByPercentage(amount, paidBy, participantsSplit);
+    case SplitMode.BY_SHARES:
+      return computeExpenseSplitsByShares(amount, paidBy, participantsSplit);
+    default:
+      throw Error("SplitMode " + splitMode + " not supported");
+  }
+};
+
+const computeExpenseSplitsEvenly = (
+  amount: number,
+  paidBy: string,
+  splitParticipantsIds: string[]
+) => {
   const participantsIds = shuffle(splitParticipantsIds);
 
   const evenlySharedAmount = Math.floor(amount / participantsIds.length);
@@ -35,6 +59,86 @@ export const computeExpenseSplits = (
     centsCorrection--;
     return split;
   });
+  logger.info("result", result);
+  return { splits: result };
+};
+
+export interface ParticipantSplit {
+  participantId: string;
+  share: number;
+}
+const computeExpenseSplitsByAmount = (
+  expenseAmount: number,
+  paidBy: string,
+  participantsSplit: ParticipantSplit[]
+) => {
+  const totalSplit = participantsSplit
+    .map((split) => split.share)
+    .reduce((acc, cur) => acc + cur, 0);
+  if (expenseAmount !== totalSplit) {
+    throw Error("Total amount !== expense amount");
+  }
+
+  const result = participantsSplit.map((split) => {
+    return {
+      participantId: split.participantId,
+      participantShare: split.share,
+      participantAmount:
+        split.participantId === paidBy ? expenseAmount - split.share : -1 * split.share
+    };
+  });
+
+  logger.info("result", result);
+  return { splits: result };
+};
+
+const computeExpenseSplitsByPercentage = (
+  expenseAmount: number,
+  paidBy: string,
+  participantsSplit: ParticipantSplit[]
+) => {
+  const totalPercentage = participantsSplit
+    .map((split) => split.share)
+    .reduce((acc, cur) => acc + cur, 0);
+  if (100 !== totalPercentage) {
+    throw Error("Total percentage !== 100");
+  }
+
+  const result = participantsSplit.map((split) => {
+    return {
+      participantId: split.participantId,
+      participantShare: split.share,
+      participantAmount:
+        split.participantId === paidBy
+          ? expenseAmount - (expenseAmount * split.share) / 100
+          : -1 * ((expenseAmount * split.share) / 100)
+    };
+  });
+
+  logger.info("result", result);
+  return { splits: result };
+};
+
+const computeExpenseSplitsByShares = (
+  expenseAmount: number,
+  paidBy: string,
+  participantsSplit: ParticipantSplit[]
+) => {
+  const totalShares = participantsSplit
+    .map((split) => split.share)
+    .reduce((acc, cur) => acc + cur, 0);
+  const result = participantsSplit.map((split) => {
+    const participantShare = split.share / totalShares;
+    return {
+      participantId: split.participantId,
+      participantShare: split.share,
+      participantAmount:
+        split.participantId === paidBy
+          ? expenseAmount - expenseAmount * participantShare
+          : -1 * (expenseAmount * participantShare)
+    };
+  });
+
   logger.info("result", result);
   return { splits: result };
 };

@@ -33,6 +33,8 @@ model Participant {
 enum SplitMode {
   EVENLY
   BY_AMOUNT
+  BY_PERCENTAGE
+  BY_SHARES
 }
 
 model Expense {

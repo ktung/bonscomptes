@@ -16,10 +16,6 @@ export const load: PageServerLoad = async ({ params }) => {
         }
       }
     }
-    // select: {
-    //   id: true,
-    //   groupId: true
-    // }
   });
   if (!expense) {
     throw error(404, {
@@ -30,6 +26,9 @@ export const load: PageServerLoad = async ({ params }) => {
   return {
     groupId: expense.groupId,
     expenseId: expense.id,
-    expense: expense
+    expense: {
+      ...expense,
+      amount: expense.amount / 100
+    }
   };
 };

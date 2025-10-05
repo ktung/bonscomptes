@@ -5,6 +5,7 @@ import prisma from "$lib/server/prisma";
 import { computeExpenseSplits } from "$lib/services/expense.service";
 import { logger } from "$lib/utils/logger";
 import { randomId } from "$lib/utils/randomid";
+import { parseSplitMode } from "$lib/utils/splitMode.util";
 import * as v from "valibot";
 import { SplitMode } from "../../generated/prisma/enums";
 
@@ -61,12 +62,11 @@ export const createReimbursement = command(createReimbursementSchema, async (dat
 });
 
 const updateExpenseSchema = v.object({
-  groupId: v.pipe(v.string(), v.nonEmpty()),
   expenseId: v.pipe(v.string(), v.nonEmpty()),
   name: v.pipe(v.string(), v.nonEmpty()),
   amount: v.pipe(
     v.string(),
-    v.transform((s) => Number(s) * 100),
+    v.transform((s) => Math.round(Number(s) * 100)), // round ?
     v.number()
   ), // fixed 2 decimals
   expenseDate: v.pipe(
@@ -75,34 +75,47 @@ const updateExpenseSchema = v.object({
   ),
   paidBy: v.pipe(v.string()),
   splitMode: v.pipe(v.string()),
-  splitParticipantIds: v.pipe(v.array(v.string()))
+  splitParticipantIds: v.pipe(v.array(v.string())),
+  splitParticipantShare: v.pipe(
+    v.array(
+      v.pipe(
+        v.string(),
+        v.transform((s) => Number(s)),
+        v.number()
+      )
+    )
+  )
 });
 export const updateExpense = form(
   updateExpenseSchema,
   async ({
-    groupId,
     expenseId,
     name,
     amount,
     expenseDate,
     paidBy,
     splitMode,
-    splitParticipantIds
+    splitParticipantIds,
+    splitParticipantShare
   }) => {
     console.log(
-      groupId,
       expenseId,
       name,
       amount,
       expenseDate,
       paidBy,
       splitMode,
-      splitParticipantIds
+      splitParticipantIds,
+      splitParticipantShare
     );
-
-    const splitMod = SplitMode.EVENLY;
-    const splits = computeExpenseSplits(amount, splitMod, paidBy, splitParticipantIds);
-    console.log(splits);
+    const splitMod = parseSplitMode(splitMode);
+    const splits = computeExpenseSplits(
+      amount,
+      splitMod,
+      paidBy,
+      splitParticipantIds,
+      splitParticipantShare
+    );
     const [, result] = await prisma.$transaction([
       prisma.expenseSplit.deleteMany({
         where: {
