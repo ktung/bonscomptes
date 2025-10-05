@@ -27,7 +27,6 @@
 
 <div class="rounded-box mx-auto w-md">
   <form {...updateExpense} oninput={() => updateExpense.validate()}>
-    <input type="hidden" name="groupId" value={expense.groupId} />
     <input type="hidden" name="expenseId" value={expense.id} />
     <fieldset class="fieldset bg-base-200 border-base-300 border p-4">
       <label class="label" for="name"
@@ -76,7 +75,10 @@
 
       <label class="label" for="splitMode">Split mode <span class="text-red-400">*</span></label>
       <select name={updateExpense.field("splitMode")} id="splitMode">
-        <option>EVENLY</option>
+        <option value="EVENLY">EVENLY</option>
+        <option value="BY_AMOUNT">BY_AMOUNT</option>
+        <option value="BY_PERCENTAGE">BY_PERCENTAGE</option>
+        <option value="BY_SHARES">BY_SHARES</option>
       </select>
 
       <fieldset class="fieldset bg-base-200 border-base-300 rounded-box w-md border p-4">
@@ -89,6 +91,14 @@
               value={participant.id}
               checked={currentParticipants.includes(participant.id)} />
             <label for="split-participant-{participant.id}">{participant.name}</label>
+            <input
+              type="number"
+              class="input"
+              name={updateExpense.field("splitParticipantShare[]")}
+              placeholder="1.00"
+              min="0"
+              max="999999.99"
+              step="0.01" />
           </div>
         {/each}
       </fieldset>

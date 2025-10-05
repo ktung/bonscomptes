@@ -4,7 +4,7 @@ import { findManyIncludeAll } from "$lib/server/db/group";
 import { computeExpenseSplits } from "$lib/services/expense.service";
 import { logger } from "$lib/utils/logger";
 import { randomId } from "$lib/utils/randomid";
-import { SplitMode } from "../../../../../generated/prisma/enums";
+import { parseSplitMode } from "$lib/utils/splitMode.util";
 import type { Actions, PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async ({ params }) => {
@@ -31,16 +31,31 @@ export const actions: Actions = {
     const [year, month, day] = expenseDateParam.split("-").map(Number);
     const expenseDate = new Date(year, month - 1, day);
     const expenseAmount = Number(formData.get("amount") as string) * 100; // fixed 2 decimals
-    const splitMode = SplitMode.EVENLY;
+    const splitMode = parseSplitMode(formData.get("splitMode") as string);
     const paidBy = formData.get("paidBy") as string;
     const splitParticipantsIds = formData.getAll("split-participant-ids") as string[];
-    if (splitParticipantsIds.indexOf(paidBy) === -1) {
+    const splitParticipantShare = (formData.getAll("splitParticipantShare") as string[]).map((s) =>
+      Number(s)
+    );
+
+    const paidByIndex = splitParticipantsIds.indexOf(paidBy);
+    if (paidByIndex === -1) {
+      logger.error("Creditor should be in the split list");
       return fail(422, "Creditor should be in the split list");
+    } else if (splitParticipantShare[paidByIndex] <= 0) {
+      logger.error("Creditor amount should be positive");
+      return fail(422, "Creditor amount should be positive");
     }
 
     let expenseSplits;
     try {
-      expenseSplits = computeExpenseSplits(expenseAmount, splitMode, paidBy, splitParticipantsIds);
+      expenseSplits = computeExpenseSplits(
+        expenseAmount,
+        splitMode,
+        paidBy,
+        splitParticipantsIds,
+        splitParticipantShare
+      );
     } catch (error) {
       return fail(422, error);
     }
