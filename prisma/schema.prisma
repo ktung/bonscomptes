@@ -38,16 +38,17 @@ enum SplitMode {
 }
 
 model Expense {
-  id            String         @id
-  name          String
-  amount        Int
-  expenseDate   DateTime       @default(now())
-  group         Group          @relation(fields: [groupId], references: [id], onDelete: Cascade)
-  groupId       String
-  paidBy        Participant    @relation(fields: [paidById], references: [id], onDelete: Cascade)
-  paidById      String
-  splitMode     SplitMode
-  expenseSplits ExpenseSplit[]
+  id              String         @id
+  name            String
+  amount          Int
+  expenseDate     DateTime       @default(now())
+  isReimbursement Boolean        @default(false)
+  group           Group          @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  groupId         String
+  paidBy          Participant    @relation(fields: [paidById], references: [id], onDelete: Cascade)
+  paidById        String
+  splitMode       SplitMode
+  expenseSplits   ExpenseSplit[]
 }
 
 model ExpenseSplit {

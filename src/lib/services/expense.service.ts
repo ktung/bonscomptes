@@ -6,6 +6,7 @@ export const computeExpenseSplits = (
   amount: number,
   splitMode: SplitMode,
   paidBy: string,
+  isReimbursement: boolean,
   splitParticipantsIds: string[],
   splitParticipantShare: number[]
 ) => {
@@ -27,7 +28,7 @@ export const computeExpenseSplits = (
     case SplitMode.EVENLY:
       return computeExpenseSplitsEvenly(amount, paidBy, splitParticipantsIds);
     case SplitMode.BY_AMOUNT:
-      return computeExpenseSplitsByAmount(amount, paidBy, participantsSplit);
+      return computeExpenseSplitsByAmount(amount, paidBy, isReimbursement, participantsSplit);
     case SplitMode.BY_PERCENTAGE:
       return computeExpenseSplitsByPercentage(amount, paidBy, participantsSplit);
     case SplitMode.BY_SHARES:
@@ -70,15 +71,29 @@ export interface ParticipantSplit {
 const computeExpenseSplitsByAmount = (
   expenseAmount: number,
   paidBy: string,
+  isReimbursement: boolean,
   participantsSplit: ParticipantSplit[]
 ) => {
   const totalSplit = participantsSplit
     .map((split) => split.share)
     .reduce((acc, cur) => acc + cur, 0);
   if (expenseAmount !== totalSplit) {
+    logger.error(expenseAmount, totalSplit);
     throw Error("Total amount !== expense amount");
   }
+  // if createReimbursement use createReimbursement remote ?
+  if (isReimbursement) {
+    const result = participantsSplit.map((split) => {
+      return {
+        participantId: split.participantId,
+        participantShare: split.participantId === paidBy ? expenseAmount : -1 * expenseAmount,
+        participantAmount: split.participantId === paidBy ? expenseAmount : -1 * expenseAmount
+      };
+    });
 
+    logger.info("result", result);
+    return { splits: result };
+  }
   const result = participantsSplit.map((split) => {
     return {
       participantId: split.participantId,

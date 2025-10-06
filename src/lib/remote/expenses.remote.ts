@@ -28,13 +28,12 @@ const createReimbursementSchema = v.object({
   amount: v.pipe(v.number(), v.minValue(1))
 });
 export const createReimbursement = command(createReimbursementSchema, async (data) => {
-  logger.info("Creating reimbursement with data:", data);
-
   const result = await prisma.expense.create({
     data: {
       id: randomId(),
-      amount: -data.amount,
+      amount: data.amount,
       name: "Reimbursement",
+      isReimbursement: true,
       splitMode: SplitMode.BY_AMOUNT,
       groupId: data.groupId,
       paidById: data.participantIdFrom,
@@ -73,10 +72,16 @@ const updateExpenseSchema = v.object({
     v.string(),
     v.transform((s) => new Date(s))
   ),
+  isReimbursement: v.pipe(
+    v.string(),
+    v.transform((s) => s === "on")
+  ),
   paidBy: v.pipe(v.string()),
   splitMode: v.pipe(v.string()),
   splitParticipantIds: v.pipe(v.array(v.string())),
   splitParticipantShare: v.pipe(
+    v.array(v.string()),
+    v.filterItems((s) => s !== ""),
     v.array(
       v.pipe(
         v.string(),
@@ -93,6 +98,7 @@ export const updateExpense = form(
     name,
     amount,
     expenseDate,
+    isReimbursement,
     paidBy,
     splitMode,
     splitParticipantIds,
@@ -103,16 +109,22 @@ export const updateExpense = form(
       name,
       amount,
       expenseDate,
+      isReimbursement,
       paidBy,
       splitMode,
       splitParticipantIds,
       splitParticipantShare
     );
     const splitMod = parseSplitMode(splitMode);
+    if (isReimbursement && splitMod !== SplitMode.BY_AMOUNT) {
+      throw Error("reimbursmenet should be by amount");
+    }
+
     const splits = computeExpenseSplits(
       amount,
       splitMod,
       paidBy,
+      isReimbursement,
       splitParticipantIds,
       splitParticipantShare
     );

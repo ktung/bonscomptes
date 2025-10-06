@@ -73,6 +73,10 @@
         {/each}
       </select>
 
+      <label class="label" for="isReimbursement"
+        >isReimbursement <span class="text-red-400">*</span></label>
+      <input type="checkbox" name={updateExpense.field("isReimbursement")} id="isReimbursement" />
+
       <label class="label" for="splitMode">Split mode <span class="text-red-400">*</span></label>
       <select name={updateExpense.field("splitMode")} id="splitMode">
         <option value="EVENLY">EVENLY</option>

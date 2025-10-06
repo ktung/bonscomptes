@@ -27,6 +27,7 @@ CREATE TABLE "Expense" (
     "name" TEXT NOT NULL,
     "amount" INTEGER NOT NULL,
     "expenseDate" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "isReimbursement" BOOLEAN NOT NULL DEFAULT false,
     "groupId" TEXT NOT NULL,
     "paidById" TEXT NOT NULL,
     "splitMode" "SplitMode" NOT NULL,
