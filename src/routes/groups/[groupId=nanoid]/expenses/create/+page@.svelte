@@ -35,6 +35,10 @@
         {/each}
       </select>
 
+      <label class="label" for="isReimbursement"
+        >isReimbursement <span class="text-red-400">*</span></label>
+      <input type="checkbox" name="isReimbursement" id="isReimbursement" value="true" />
+
       <label class="label" for="splitMode">Split mode <span class="text-red-400">*</span></label>
       <select name="splitMode" id="splitMode">
         <option>EVENLY</option>

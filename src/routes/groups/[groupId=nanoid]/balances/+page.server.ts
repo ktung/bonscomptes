@@ -1,6 +1,5 @@
 import { findManyByGroupId } from "$lib/server/db/expense";
 import { findMany } from "$lib/server/db/participant";
-import { logger } from "$lib/utils/logger";
 import { computeSuggestedReimbursements } from "$lib/utils/reimbursement.util";
 import type { PageServerLoad } from "./$types";
 
@@ -27,7 +26,6 @@ export const load: PageServerLoad = async ({ params }) => {
   });
 
   const suggestedReimbursements = computeSuggestedReimbursements(participantsWithBalance);
-  logger.info(suggestedReimbursements);
   return {
     groupId,
     participantsWithBalance: participantsWithBalance,
