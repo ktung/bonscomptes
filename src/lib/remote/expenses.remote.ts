@@ -1,5 +1,5 @@
 import { redirect } from "@sveltejs/kit";
-import { command, form } from "$app/server";
+import { command, form, getRequestEvent } from "$app/server";
 import { deleteById } from "$lib/server/db/expense";
 import prisma from "$lib/server/prisma";
 import { computeExpenseSplits } from "$lib/services/expense.service";
@@ -61,51 +61,44 @@ export const createReimbursement = command(createReimbursementSchema, async (dat
 });
 
 const updateExpenseSchema = v.object({
-  expenseId: v.pipe(v.string(), v.nonEmpty()),
   name: v.pipe(v.string(), v.nonEmpty()),
   amount: v.pipe(
-    v.string(),
-    v.transform((s) => Math.round(Number(s) * 100)), // round ?
+    v.number(),
+    v.transform((n) => Math.round(n * 100)), // round ?
     v.number()
   ), // fixed 2 decimals
   expenseDate: v.pipe(
     v.string(),
     v.transform((s) => new Date(s))
   ),
-  isReimbursement: v.pipe(
-    v.string(),
-    v.transform((s) => s === "on")
-  ),
+  isReimbursement: v.optional(v.boolean(), false),
   paidBy: v.pipe(v.string()),
   splitMode: v.pipe(v.string()),
-  splitParticipantIds: v.pipe(v.array(v.string())),
-  splitParticipantShare: v.pipe(
+  splitParticipantIds: v.pipe(
     v.array(v.string()),
-    v.filterItems((s) => s !== ""),
-    v.array(
-      v.pipe(
-        v.string(),
-        v.transform((s) => Number(s)),
-        v.number()
-      )
-    )
+    v.filterItems((s) => s !== "")
+  ),
+  splitParticipantShare: v.pipe(
+    v.array(v.optional(v.number())),
+    v.filterItems((n) => n !== undefined)
   )
 });
 export const updateExpense = form(
   updateExpenseSchema,
-  async ({
-    expenseId,
-    name,
-    amount,
-    expenseDate,
-    isReimbursement,
-    paidBy,
-    splitMode,
-    splitParticipantIds,
-    splitParticipantShare
-  }) => {
+  async (
+    {
+      name,
+      amount,
+      expenseDate,
+      isReimbursement,
+      paidBy,
+      splitMode,
+      splitParticipantIds,
+      splitParticipantShare
+    },
+    invalid
+  ) => {
     console.log(
-      expenseId,
       name,
       amount,
       expenseDate,
@@ -117,8 +110,9 @@ export const updateExpense = form(
     );
     const splitMod = parseSplitMode(splitMode);
     if (isReimbursement && splitMod !== SplitMode.BY_AMOUNT) {
-      throw Error("reimbursmenet should be by amount");
+      invalid("reimbursement should be by amount");
     }
+    const { params } = getRequestEvent();
 
     const splits = computeExpenseSplits(
       amount,
@@ -131,12 +125,12 @@ export const updateExpense = form(
     const [, result] = await prisma.$transaction([
       prisma.expenseSplit.deleteMany({
         where: {
-          expenseId: expenseId
+          expenseId: params.expenseId
         }
       }),
       prisma.expense.update({
         where: {
-          id: expenseId
+          id: params.expenseId
         },
         data: {
           name: name,
