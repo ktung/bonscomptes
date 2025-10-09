@@ -34,18 +34,6 @@
     {/each}
   </ol>
 
-  <!-- {#each Object.entries(groupMock.expenses) as [date, expenses] (date)}
-    <div class="container my-4">
-      <h2 class="date">{new Date(date).toLocaleDateString(getLocale(), { dateStyle: "full" })}</h2>
-      {#each expenses as expense (expense.id)}
-        <div>
-          {expense.name} - {expense.amount}
-          Payé par .. pour .., .. Votre solde ... (... - ...)
-        </div>
-      {/each}
-    </div>
-  {/each} -->
-
   <button class="btn btn-primary"
     ><a href={resolve("/groups/[groupId=nanoid]/expenses/create", { groupId: group.id })}
       >Add expense</a
@@ -53,7 +41,4 @@
 </div>
 
 <style>
-  /* .date {
-    text-transform: capitalize;
-  } */
 </style>

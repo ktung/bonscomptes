@@ -1,5 +1,4 @@
 import { error } from "@sveltejs/kit";
-import { mockGroupData } from "$lib/mocks/mocks";
 import { findUniqueIncludeParticipants } from "$lib/server/db/group";
 import { format } from "$lib/utils/currency";
 import type { PageServerLoad } from "./$types";
@@ -13,7 +12,6 @@ export const load: PageServerLoad = async ({ params }) => {
   }
 
   return {
-    groupMock: mockGroupData,
     group: {
       id: group.id,
       name: group.name,
