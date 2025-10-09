@@ -1,12 +1,19 @@
 import { defineConfig, devices } from "@playwright/test";
 
+const E2E_TEST_URL = process.env.CI ? process.env.E2E_TEST_URL : "http://localhost:4173";
+
 export default defineConfig({
   testDir: "e2e",
   webServer: {
     command: "pnpm run build && pnpm run preview",
-    port: 4173
+    url: E2E_TEST_URL,
+    reuseExistingServer: process.env.CI === "true"
   },
   use: {
+    baseURL: E2E_TEST_URL,
+    extraHTTPHeaders: {
+      "x-vercel-protection-bypass": process.env.VERCEL_PROTECTION_BYPASS ?? ""
+    },
     screenshot: "only-on-failure",
     trace: "on-first-retry",
     video: "on-first-retry"
