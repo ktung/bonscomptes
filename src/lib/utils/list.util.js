@@ -1,4 +1,9 @@
-export const shuffle = (list: string[]): string[] => {
+/**
+ * Shuffle a list of string using Fisher–Yates
+ * @param {string[]} list List to shuffle
+ * @returns string[]
+ */
+export const shuffle = (list) => {
   for (let i = list.length - 1; i >= 1; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [list[i], list[j]] = [list[j], list[i]];
