@@ -62,7 +62,7 @@
     "@inlang/paraglide-js": "^2.4.0",
     "@lucide/svelte": "^0.544.0",
     "@neoconfetti/svelte": "^2.2.2",
-    "@prisma/client": "^6.17.0",
+    "@prisma/client": "^6.17.1",
     "@prisma/extension-accelerate": "^2.0.2",
     "@sveltejs/adapter-vercel": "^5.10.3",
     "@sveltejs/kit": "^2.46.4",
