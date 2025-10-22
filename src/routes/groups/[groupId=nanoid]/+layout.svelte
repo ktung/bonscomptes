@@ -11,6 +11,9 @@
 
   const { group } = data;
 
+  if (browser) {
+    MyGroups.add(group.id);
+  }
   let activeUser = browser ? MyGroups.getGroupUserId(group.id) : null;
 </script>
 
