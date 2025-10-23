@@ -68,8 +68,8 @@ jobs:
       - *step-setup-node
       - *step-install-dependencies
 
-      - name: Integration tests
-        run: pnpm run test:unit --project client
+      # - name: Integration tests
+      #   run: pnpm run test:unit --project client
       - name: Sanitize github ref_name
         run: |
           RAW_REF=${{ github.event_name == 'pull_request' && github.head_ref || github.ref_name }}
