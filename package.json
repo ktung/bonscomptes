@@ -38,7 +38,7 @@
     "@eslint/compat": "^1.4.1",
     "@eslint/js": "^9.39.1",
     "@ianvs/prettier-plugin-sort-imports": "^4.7.0",
-    "@playwright/test": "1.55.0",
+    "@playwright/test": "1.56.1",
     "@types/node": "^24.10.0",
     "@vitest/browser": "^4.0.8",
     "eslint": "^9.39.1",
