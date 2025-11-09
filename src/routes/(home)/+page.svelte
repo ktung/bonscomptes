@@ -2,7 +2,8 @@
   import { browser } from "$app/environment";
   import { resolve } from "$app/paths";
   import { m } from "$lib/paraglide/messages";
-  import { getGroupsName } from "$lib/remote/groups.remote";
+  import { countGroup, getGroupsName } from "$lib/remote/groups.remote";
+  import { countUsers } from "$lib/remote/users.remote";
   import { MyGroups } from "$lib/store/my-groups.svelte";
   import { SvelteSet } from "svelte/reactivity";
   import Features from "./Features.svelte";
@@ -43,6 +44,8 @@
   </div>
   <button class="btn btn-md btn-primary my-4"
     ><a href={resolve("/groups/create")}>{m.btn_create_group()}</a></button>
+
+  <p>Currently used by {await countGroup()} groups and {await countUsers()} users</p>
 </section>
 
 <Features />
