@@ -60,7 +60,6 @@
     "@fontsource/fira-mono": "^5.2.7",
     "@inlang/paraglide-js": "^2.4.0",
     "@lucide/svelte": "^0.553.0",
-    "@neoconfetti/svelte": "^2.2.2",
     "@prisma/client": "^6.19.0",
     "@prisma/extension-accelerate": "^2.0.2",
     "@sveltejs/adapter-vercel": "^6.1.1",
