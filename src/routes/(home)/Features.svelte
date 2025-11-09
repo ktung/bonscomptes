@@ -13,9 +13,6 @@
     </div>
     <div class="card bg-base-100 card-border border-base-300 w-full p-4">{m.features_noads()}</div>
     <div class="card bg-base-100 card-border border-base-300 w-full p-4">
-      {m.features_faircentsdistribution()}
-    </div>
-    <div class="card bg-base-100 card-border border-base-300 w-full p-4">
       {m.features_autodeletedata()}
     </div>
     <div class="card bg-base-100 card-border border-base-300 w-full p-4">
