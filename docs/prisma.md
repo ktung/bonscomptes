@@ -2,7 +2,7 @@ https://www.prisma.io/docs/orm/reference/prisma-cli-reference
 
 ```sh
 # Generate prisma types based on schema.prisma file
-pnpx prisma generate --no-engine
+pnpx prisma generate
 
 # Start local
 pnpx prisma dev
