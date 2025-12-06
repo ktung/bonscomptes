@@ -32,6 +32,8 @@ jobs:
         name: Install dependencies
         run: |
           pnpm install --frozen-lockfile
+        env:
+          DATABASE_URL: "prisma+postgres://localhost"
 
       - name: Test
         run: pnpm test:unit --project server

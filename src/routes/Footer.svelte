@@ -12,7 +12,7 @@
       <img
         height="36"
         style="border:0px;height:36px;"
-        src="kofi6.png"
+        src="/kofi6.png"
         alt="Buy Me a Coffee at ko-fi.com" />
     </a>
   </nav>

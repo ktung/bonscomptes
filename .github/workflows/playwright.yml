@@ -18,6 +18,8 @@ jobs:
           cache-dependency-path: "**/pnpm-lock.yaml"
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+        env:
+          DATABASE_URL: "prisma+postgres://localhost"
       - name: Install Playwright
         run: |
           pnpx playwright install --with-deps

@@ -1,9 +1,11 @@
 import { withAccelerate } from "@prisma/extension-accelerate";
 import { Prisma, PrismaClient } from "../src/generated/prisma/client";
 import "dotenv/config";
+import { env } from "prisma/config";
 
-const prisma = new PrismaClient().$extends(withAccelerate());
-
+const prisma = new PrismaClient({
+  accelerateUrl: env("DATABASE_URL")
+}).$extends(withAccelerate());
 const deletionDate = new Date();
 deletionDate.setFullYear(deletionDate.getFullYear() + 1);
 
