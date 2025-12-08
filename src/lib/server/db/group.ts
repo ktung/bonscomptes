@@ -40,7 +40,8 @@ export const findUnique = (groupId: string) => {
     },
     select: {
       id: true,
-      name: true
+      name: true,
+      deletionDate: true
     }
   });
 };

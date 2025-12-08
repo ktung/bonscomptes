@@ -11,9 +11,6 @@ export const load: PageServerLoad = async ({ params }) => {
   }
 
   return {
-    group: {
-      id: group.id,
-      name: group.name
-    }
+    group
   };
 };
