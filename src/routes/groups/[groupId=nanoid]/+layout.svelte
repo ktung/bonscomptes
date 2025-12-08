@@ -3,6 +3,7 @@
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
   import CopiableText from "$lib/components/copiable-text.svelte";
+  import DeletionAlert from "$lib/components/deletion-alert.svelte";
   import UserSelector from "$lib/components/user-selector.svelte";
   import { m } from "$lib/paraglide/messages.js";
   import { MyGroups } from "$lib/store/my-groups.svelte";
@@ -19,6 +20,8 @@
 
 <div class="mx-auto w-fit">
   <section>
+    <DeletionAlert deletionDate={group.deletionDate} />
+
     <h1>{group.name}</h1>
     <CopiableText text="{page.url.origin}/groups/{group.id}" />
   </section>
