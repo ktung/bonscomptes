@@ -36,5 +36,6 @@
   "markAsPaid": "Mark as paid",
   "owned": "You are owed ",
   "owe": "You owe ",
-  "suggestedReimbursement_notice": "{debtor} owes {creditor} {amount}"
+  "suggestedReimbursement_notice": "{debtor} owes {creditor} {amount}",
+  "faq": "Frequently asked questions"
 }
