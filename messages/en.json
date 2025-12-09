@@ -17,5 +17,9 @@
   "add_participant": "Add a participant",
   "expenses": "Expenses",
   "balance": "Balance",
-  "settings": "Settings"
+  "settings": "Settings",
+  "suggestedReimbursements": "Suggested reimbursements",
+  "form_description": "Description",
+  "form_deletionDate": "Deletion date",
+  "form_submit": "Submit"
 }

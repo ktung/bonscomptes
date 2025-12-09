@@ -18,5 +18,8 @@
   "expenses": "Dépenses",
   "balance": "Équilibre",
   "settings": "Paramètres",
-  "suggestedReimbursements": "Remboursements suggérés"
+  "suggestedReimbursements": "Remboursements suggérés",
+  "form_description": "Description",
+  "form_deletionDate": "Deletion date",
+  "form_submit": "Enregistrer"
 }

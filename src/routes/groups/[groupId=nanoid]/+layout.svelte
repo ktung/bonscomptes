@@ -26,7 +26,7 @@
     <CopiableText text="{page.url.origin}/groups/{group.id}" />
   </section>
 
-  {#if !activeUser}
+  {#if !activeUser && page.url.pathname !== resolve( "/groups/[groupId=nanoid]/settings", { groupId: group.id } )}
     <UserSelector groupId={group.id} />
   {/if}
 
