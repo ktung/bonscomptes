@@ -9,6 +9,7 @@
   import { dateProxy, superForm } from "sveltekit-superforms";
 
   const { data } = $props();
+  const group = data.group;
   const { form, errors, constraints, message, enhance, delayed } = superForm(data.form, {
     delayMs: 500,
     timeoutMs: 8000,
@@ -40,12 +41,10 @@
 </script>
 
 <svelte:head>
-  <title>Group Name settings</title>
+  <title>{group.name} {m.settings().toLowerCase()}</title>
 </svelte:head>
 
 <section>
-  <div>Settings</div>
-
   <UserSelector groupId={data.groupId} />
 
   {#if $message}
@@ -78,7 +77,7 @@
         <span class="text-error">{$errors.name}</span>
       {/if}
 
-      <label for="description">Description</label>
+      <label for="description">{m.form_description()}</label>
       <input
         id="description"
         class="input"
@@ -90,7 +89,7 @@
         <span class="text-error">{$errors.description}</span>
       {/if}
 
-      <label for="deletionDate">Deletion date <span class="text-red-400">*</span></label>
+      <label for="deletionDate">{m.form_deletionDate()} <span class="text-red-400">*</span></label>
       <input
         id="deletionDate"
         class="input"
@@ -137,7 +136,7 @@
         <button class="btn btn-neutral" onclick={addParticipant}>{m.add_participant()}</button>
       </div>
 
-      <button class="btn btn-primary" disabled={$delayed}>Submit</button>
+      <button class="btn btn-primary" disabled={$delayed}>{m.form_submit()}</button>
     </fieldset>
   </form>
 </section>

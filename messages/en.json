@@ -17,5 +17,20 @@
   "add_participant": "Add a participant",
   "expenses": "Expenses",
   "balance": "Balance",
-  "settings": "Settings"
+  "settings": "Settings",
+  "suggestedReimbursements": "Suggested reimbursements",
+  "form_description": "Description",
+  "form_deletionDate": "Deletion date",
+  "form_submit": "Submit",
+  "form_addExpense": "Add expense",
+  "form_split": "Split",
+  "form_evenly": "Evenly",
+  "form_byAmount": "By amount",
+  "form_byPercentage": "By percentage",
+  "form_byShares": "By shares",
+  "form_paidBy": "Paid by",
+  "form_amount": "Amount",
+  "name": "Name",
+  "date": "Date",
+  "addExpense": "Add an expense"
 }
