@@ -25,12 +25,14 @@ export const load: PageServerLoad = async ({ params }) => {
       balance += split.participantAmount;
       balancesByParticipantId.set(split.participantId, balance);
     });
-  const participantsWithBalance = participants.map((participant) => {
-    return {
-      ...participant,
-      balance: balancesByParticipantId.get(participant.id) ?? 0
-    };
-  });
+  const participantsWithBalance = participants
+    .map((participant) => {
+      return {
+        ...participant,
+        balance: balancesByParticipantId.get(participant.id) ?? 0
+      };
+    })
+    .sort((a, b) => b.balance - a.balance);
 
   const suggestedReimbursements = computeSuggestedReimbursements(participantsWithBalance);
   return {
