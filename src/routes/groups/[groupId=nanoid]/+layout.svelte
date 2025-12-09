@@ -19,7 +19,7 @@
 </script>
 
 <div class="mx-auto w-fit">
-  <section>
+  <section class="w-fit">
     <DeletionAlert deletionDate={group.deletionDate} />
 
     <h1>{group.name}</h1>
