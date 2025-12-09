@@ -32,5 +32,9 @@
   "form_amount": "Amount",
   "name": "Name",
   "date": "Date",
-  "addExpense": "Add an expense"
+  "addExpense": "Add an expense",
+  "markAsPaid": "Mark as paid",
+  "owned": "You are owed ",
+  "owe": "You owe ",
+  "suggestedReimbursement_notice": "{debtor} owes {creditor} {amount}"
 }

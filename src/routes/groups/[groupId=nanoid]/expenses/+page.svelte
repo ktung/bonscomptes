@@ -1,18 +1,11 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
+  import { m } from "$lib/paraglide/messages.js";
   import { getLocale } from "$lib/paraglide/runtime.js";
 
   const { data } = $props();
 
   const { group } = data;
-
-  // const expensesGroupByDate = group.expenses.map(expense => ({
-  //   id: expense.id,
-  //   name: expense.name,
-  //   amount: expense.amount,
-  //   expenseDate: expense.expenseDate.toDateString()
-  // }))
-  // logger.info(expensesGroupByDate)
 </script>
 
 <svelte:head>
@@ -36,7 +29,7 @@
 
   <button class="btn btn-primary"
     ><a href={resolve("/groups/[groupId=nanoid]/expenses/create", { groupId: group.id })}
-      >Add expense</a
+      >{m.addExpense()}</a
     ></button>
 </div>
 

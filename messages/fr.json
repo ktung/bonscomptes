@@ -32,5 +32,9 @@
   "form_amount": "Montant",
   "name": "Nom",
   "date": "Date",
-  "addExpense": "Ajouter une dépense"
+  "addExpense": "Ajouter une dépense",
+  "markAsPaid": "Marquer comme payé",
+  "owned": "On vous doit ",
+  "owe": "Vous devez ",
+  "suggestedReimbursement_notice": "{debtor} doit à {creditor} {amount}"
 }
