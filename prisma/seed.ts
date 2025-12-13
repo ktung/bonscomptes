@@ -1,5 +1,5 @@
 import { withAccelerate } from "@prisma/extension-accelerate";
-import { Prisma, PrismaClient } from "../src/generated/prisma/client";
+import { Prisma, PrismaClient, SplitMode } from "../src/generated/prisma/client";
 import "dotenv/config";
 import { env } from "prisma/config";
 
@@ -49,21 +49,21 @@ const groupData: Prisma.GroupCreateInput[] = [
           name: "Hotel",
           amount: 8500,
           paidById: "aFuObLrGhCh2w4zkJT7EK",
-          splitMode: "EVENLY"
+          splitMode: SplitMode.EVENLY
         },
         {
           id: "bbuObLrGhCh2w4zkJT7EK",
           name: "Baguettes",
           amount: 1300,
           paidById: "bFuObLrGhCh2w4zkJT7EK",
-          splitMode: "EVENLY"
+          splitMode: SplitMode.EVENLY
         },
         {
           id: "cbuObLrGhCh2w4zkJT7EK",
           name: "Car",
           amount: 6400,
           paidById: "cFuObLrGhCh2w4zkJT7EK",
-          splitMode: "EVENLY"
+          splitMode: SplitMode.EVENLY
         }
       ]
     },

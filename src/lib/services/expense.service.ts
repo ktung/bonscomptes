@@ -1,6 +1,37 @@
 import { shuffle } from "$lib/utils/list.util";
 import { logger } from "$lib/utils/logger";
+import * as v from "valibot";
 import { SplitMode } from "../../generated/prisma/enums";
+
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+const participantsSchema = v.pipe(
+  v.array(
+    v.object({
+      id: v.string(),
+      checked: v.boolean(),
+      share: v.pipe(v.number(), v.minValue(0.01))
+    })
+  ),
+  v.minLength(2)
+);
+export const computeExpenseSplitsTmp = (
+  amount: number,
+  splitMode: SplitMode,
+  paidBy: string,
+  isReimbursement: boolean,
+  participants: v.InferInput<typeof participantsSchema>
+) => {
+  const splitParticipantsIds = participants.map((p) => p.id);
+  const splitParticipantShare = participants.map((p) => p.share);
+  return computeExpenseSplits(
+    amount,
+    splitMode,
+    paidBy,
+    isReimbursement,
+    splitParticipantsIds,
+    splitParticipantShare
+  );
+};
 
 export const computeExpenseSplits = (
   amount: number,

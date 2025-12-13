@@ -3,6 +3,7 @@
   import { goto, invalidateAll } from "$app/navigation";
   import { resolve } from "$app/paths";
   import { deleteExpense, updateExpense } from "$lib/remote/expenses.remote";
+  import { SplitMode } from "../../../../../../generated/prisma/enums.js";
 
   const { data } = $props();
   const expense = data.expense;
@@ -104,7 +105,7 @@
         {/each}
       </label>
       <select {...updateExpense.fields.splitMode.as("select")} id="paidBy" required>
-        {#each ["EVENLY", "BY_AMOUNT", "BY_PERCENTAGE", "BY_SHARES"] as splitMode (splitMode)}
+        {#each Object.values(SplitMode) as splitMode (splitMode)}
           <option value={splitMode}>{splitMode}</option>
         {/each}
       </select>
