@@ -6,7 +6,7 @@ export const expenseCreateSchema = v.object({
   amount: v.pipe(
     v.number(),
     v.minValue(0.01),
-    v.transform((input) => input * 100),
+    v.transform((n) => Math.round(n * 100)),
     v.maxValue(99999999)
   ),
   paidBy: v.string(),
@@ -17,7 +17,10 @@ export const expenseCreateSchema = v.object({
       return new Date(year, month - 1, day);
     })
   ),
-  isReimbursement: v.optional(v.boolean(), false),
+  isReimbursement: v.pipe(
+    v.picklist(["true", "false"]),
+    v.transform((v) => v === "true")
+  ),
   splitMode: v.enum(SplitMode),
   participants: v.pipe(
     v.array(
@@ -36,14 +39,17 @@ export const expenseUpdateSchema = v.object({
   name: v.pipe(v.string(), v.nonEmpty()),
   amount: v.pipe(
     v.number(),
-    v.transform((input) => input * 100)
+    v.transform((n) => Math.round(n * 100))
   ),
   paidBy: v.pipe(v.string()),
   expenseDate: v.pipe(
     v.string(),
     v.transform((s) => new Date(s))
   ),
-  isReimbursement: v.optional(v.boolean(), false),
+  isReimbursement: v.pipe(
+    v.picklist(["true", "false"]),
+    v.transform((v) => v === "true")
+  ),
   splitMode: v.enum(SplitMode),
   participants: v.optional(
     v.array(

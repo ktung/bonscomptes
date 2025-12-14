@@ -8,6 +8,7 @@
   const group = data.group;
 
   onMount(() => {
+    createExpense.fields.isReimbursement.set("false");
     createExpense.fields.paidBy.set(group.participants[0].id);
     createExpense.fields.splitMode.set(SplitMode.EVENLY);
     createExpense.fields.expenseDate.set(new Date().toISOString().split("T")[0]);
@@ -32,6 +33,16 @@
 
   <form {...createExpense} oninput={() => createExpense.validate()}>
     <fieldset class="fieldset bg-base-200 border-base-300 border p-4">
+      <div class="join join-vertical lg:join-horizontal">
+        <input
+          class="join-item btn"
+          {...createExpense.fields.isReimbursement.as("radio", "false")}
+          aria-label={m.expenses()} />
+        <input
+          class="join-item btn"
+          {...createExpense.fields.isReimbursement.as("radio", "true")}
+          aria-label={m.transfer()} />
+      </div>
       {#each createExpense.fields.allIssues()! as issue, index (index)}
         <p class="issue">{issue.message}</p>
       {/each}
@@ -95,13 +106,6 @@
           required />
       </div>
 
-      <label class="label" for="isReimbursement"
-        >isReimbursement<span class="text-red-400">*</span>
-        {#each createExpense.fields.isReimbursement.issues()! as issue, index (index)}
-          <p class="issue">{issue.message}</p>
-        {/each}
-      </label>
-      <input id="isReimbursement" {...createExpense.fields.isReimbursement.as("checkbox")} />
       <div>
         <label class="label" for="splitMode"
           >{m.form_split()}<span class="text-red-400">*</span>

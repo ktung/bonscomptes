@@ -21,7 +21,7 @@
   }
 
   onMount(() => {
-    updateExpense.fields.isReimbursement.set(expense.isReimbursement);
+    updateExpense.fields.isReimbursement.set(expense.isReimbursement ? "true" : "false");
     updateExpense.fields.paidBy.set(expense.paidById);
     updateExpense.fields.splitMode.set(expense.splitMode);
     updateExpense.fields.participants.set(
@@ -47,6 +47,16 @@
 <div class="rounded-box mx-auto w-fit">
   <form {...updateExpense} oninput={() => updateExpense.validate()}>
     <fieldset class="fieldset bg-base-200 border-base-300 border p-4">
+      <div class="join join-vertical lg:join-horizontal">
+        <input
+          class="join-item btn"
+          {...updateExpense.fields.isReimbursement.as("radio", "false")}
+          aria-label={m.expenses()} />
+        <input
+          class="join-item btn"
+          {...updateExpense.fields.isReimbursement.as("radio", "true")}
+          aria-label={m.transfer()} />
+      </div>
       {#each updateExpense.fields.allIssues()! as issue, index (index)}
         <p class="issue">{issue.message}</p>
       {/each}
@@ -114,13 +124,6 @@
           required />
       </div>
 
-      <label class="label" for="isReimbursement"
-        >isReimbursement<span class="text-red-400">*</span>
-        {#each updateExpense.fields.isReimbursement.issues()! as issue, index (index)}
-          <p class="issue">{issue.message}</p>
-        {/each}
-      </label>
-      <input id="isReimbursement" {...updateExpense.fields.isReimbursement.as("checkbox")} />
       <div>
         <label class="label" for="splitMode"
           >{m.form_split()}<span class="text-red-400">*</span>
