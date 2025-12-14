@@ -21,12 +21,15 @@
   }
 
   async function sendReimbursement(participantFrom: string, participantTo: string, amount: number) {
-    await createReimbursement({
+    const result = await createReimbursement({
       groupId: group.id,
       participantIdFrom: participantFrom,
       participantIdTo: participantTo,
       amount: amount
     });
+    if (result.success) {
+      window.location.reload();
+    }
   }
 </script>
 
