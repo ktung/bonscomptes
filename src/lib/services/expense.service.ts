@@ -1,6 +1,27 @@
+import type { expenseCreateSchema } from "$lib/schemas/expenses";
 import { shuffle } from "$lib/utils/list.util";
 import { logger } from "$lib/utils/logger";
+import * as v from "valibot";
 import { SplitMode } from "../../generated/prisma/enums";
+
+export const computeExpenseSplitsTmp = (
+  amount: number,
+  splitMode: SplitMode,
+  paidBy: string,
+  isReimbursement: boolean,
+  participants: v.InferInput<typeof expenseCreateSchema.entries.participants>
+) => {
+  const splitParticipantsIds = participants.map((p) => p.id);
+  const splitParticipantShare = participants.map((p) => p.share);
+  return computeExpenseSplits(
+    amount,
+    splitMode,
+    paidBy,
+    isReimbursement,
+    splitParticipantsIds,
+    splitParticipantShare
+  );
+};
 
 export const computeExpenseSplits = (
   amount: number,
@@ -77,8 +98,8 @@ const computeExpenseSplitsByAmount = (
   const totalSplit = participantsSplit
     .map((split) => split.share)
     .reduce((acc, cur) => acc + cur, 0);
-  if (expenseAmount !== totalSplit) {
-    logger.error(expenseAmount, totalSplit);
+  if ((isReimbursement && totalSplit != 0) || (!isReimbursement && expenseAmount !== totalSplit)) {
+    logger.error(participantsSplit, expenseAmount, totalSplit);
     throw Error("Total amount !== expense amount");
   }
   // if createReimbursement use createReimbursement remote ?

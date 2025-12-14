@@ -46,13 +46,12 @@ export const findUnique = (groupId: string) => {
   });
 };
 
-export const findUniqueIncludeParticipants = (groupId: string) => {
+export const findUniqueIncludeExpenses = (groupId: string) => {
   return prisma.group.findUnique({
     where: {
       id: groupId
     },
     include: {
-      participants: true,
       expenses: {
         orderBy: {
           expenseDate: "desc"

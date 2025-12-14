@@ -1,4 +1,4 @@
-import type { SuggestedReimbursementType } from "$lib/schemas";
+import type { SuggestedReimbursementType } from "$lib/schemas/suggestedReimbursement";
 import { logger } from "$lib/utils/logger";
 
 export type ParticipantWithBalance = {

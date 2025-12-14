@@ -1,13 +1,46 @@
-import { redirect } from "@sveltejs/kit";
+import { error, invalid, redirect } from "@sveltejs/kit";
+import { resolve } from "$app/paths";
 import { command, form, getRequestEvent } from "$app/server";
-import { deleteById } from "$lib/server/db/expense";
+import { expenseCreateSchema, expenseUpdateSchema } from "$lib/schemas/expenses";
+import { deleteById, expenseRepository } from "$lib/server/db/expense";
 import prisma from "$lib/server/prisma";
-import { computeExpenseSplits } from "$lib/services/expense.service";
+import { computeExpenseSplitsTmp } from "$lib/services/expense.service";
 import { logger } from "$lib/utils/logger";
 import { randomId } from "$lib/utils/randomid";
 import { parseSplitMode } from "$lib/utils/splitMode.util";
 import * as v from "valibot";
 import { SplitMode } from "../../generated/prisma/enums";
+
+export const createExpense = form(expenseCreateSchema, async (formData) => {
+  const { params } = getRequestEvent();
+  const groupId = params.groupId;
+  if (!groupId) {
+    error(400, "GroupId undefined");
+  }
+
+  const paidByParticipant = formData.participants.find(
+    (p) => p.id === formData.paidBy && p.checked
+  );
+  if (!paidByParticipant) {
+    error(422, "PaidBy should be a participant");
+  }
+  if (formData.isReimbursement && formData.splitMode !== SplitMode.BY_AMOUNT) {
+    error(422, "Reimbursement should be by amount");
+  }
+
+  const expenseSplits = computeExpenseSplitsTmp(
+    formData.amount,
+    formData.splitMode,
+    formData.paidBy,
+    formData.isReimbursement,
+    formData.participants.filter((p) => p.checked)
+  );
+
+  const result = await expenseRepository.create(groupId, formData, expenseSplits.splits);
+  if (result) {
+    redirect(303, resolve("/groups/[groupId=nanoid]", { groupId: result.groupId }));
+  }
+});
 
 const deleteExpenseSchema = v.string();
 export const deleteExpense = command(deleteExpenseSchema, async (expenseId) => {
@@ -60,97 +93,54 @@ export const createReimbursement = command(createReimbursementSchema, async (dat
   return { success: true };
 });
 
-const updateExpenseSchema = v.object({
-  name: v.pipe(v.string(), v.nonEmpty()),
-  amount: v.pipe(
-    v.number(),
-    v.transform((n) => Math.round(n * 100)), // round ?
-    v.number()
-  ), // fixed 2 decimals
-  expenseDate: v.pipe(
-    v.string(),
-    v.transform((s) => new Date(s))
-  ),
-  isReimbursement: v.optional(v.boolean(), false),
-  paidBy: v.pipe(v.string()),
-  splitMode: v.pipe(v.string()),
-  splitParticipantIds: v.pipe(
-    v.array(v.string()),
-    v.filterItems((s) => s !== "")
-  ),
-  splitParticipantShare: v.pipe(
-    v.array(v.optional(v.number())),
-    v.filterItems((n) => n !== undefined)
-  )
-});
-export const updateExpense = form(
-  updateExpenseSchema,
-  async (
-    {
-      name,
-      amount,
-      expenseDate,
-      isReimbursement,
-      paidBy,
-      splitMode,
-      splitParticipantIds,
-      splitParticipantShare
-    },
-    invalid
-  ) => {
-    console.log(
-      name,
-      amount,
-      expenseDate,
-      isReimbursement,
-      paidBy,
-      splitMode,
-      splitParticipantIds,
-      splitParticipantShare
-    );
-    const splitMod = parseSplitMode(splitMode);
-    if (isReimbursement && splitMod !== SplitMode.BY_AMOUNT) {
-      invalid("reimbursement should be by amount");
+export const updateExpense = form(expenseUpdateSchema, async (formData, issue) => {
+  const splitMode = parseSplitMode(formData.splitMode);
+  if (splitMode !== SplitMode.EVENLY) {
+    if (formData.participants.some((p) => p.checked && p.share <= 0)) {
+      invalid(issue.participants("Participant share should be > 0"));
     }
-    const { params } = getRequestEvent();
+  }
+  if (formData.isReimbursement && splitMode !== SplitMode.BY_AMOUNT) {
+    invalid(issue.isReimbursement("reimbursement should be by amount"));
+  }
+  const { params } = getRequestEvent();
 
-    const splits = computeExpenseSplits(
-      amount,
-      splitMod,
-      paidBy,
-      isReimbursement,
-      splitParticipantIds,
-      splitParticipantShare
-    );
-    const [, result] = await prisma.$transaction([
-      prisma.expenseSplit.deleteMany({
-        where: {
-          expenseId: params.expenseId
-        }
-      }),
-      prisma.expense.update({
-        where: {
-          id: params.expenseId
+  const splits = computeExpenseSplitsTmp(
+    formData.amount,
+    splitMode,
+    formData.paidBy,
+    formData.isReimbursement,
+    formData.participants.filter((p) => p.checked)
+  );
+  const [, result] = await prisma.$transaction([
+    prisma.expenseSplit.deleteMany({
+      where: {
+        expenseId: params.expenseId
+      }
+    }),
+    prisma.expense.update({
+      where: {
+        id: params.expenseId
+      },
+      data: {
+        name: formData.name,
+        amount: formData.amount,
+        expenseDate: formData.expenseDate,
+        isReimbursement: formData.isReimbursement,
+        splitMode: splitMode,
+        paidBy: {
+          connect: {
+            id: formData.paidBy
+          }
         },
-        data: {
-          name: name,
-          amount: amount,
-          expenseDate: expenseDate,
-          splitMode: splitMod,
-          paidBy: {
-            connect: {
-              id: paidBy
-            }
-          },
-          expenseSplits: {
-            createMany: {
-              data: splits.splits
-            }
+        expenseSplits: {
+          createMany: {
+            data: splits.splits
           }
         }
-      })
-    ]);
+      }
+    })
+  ]);
 
-    redirect(303, `/groups/${result.groupId}`);
-  }
-);
+  redirect(303, `/groups/${result.groupId}`);
+});

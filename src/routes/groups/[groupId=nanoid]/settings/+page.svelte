@@ -6,6 +6,7 @@
   import SuccessIcon from "$lib/components/icons/SuccessIcon.svelte";
   import UserSelector from "$lib/components/user-selector.svelte";
   import { m } from "$lib/paraglide/messages.js";
+  import { getLocale } from "$lib/paraglide/runtime.js";
   import { dateProxy, superForm } from "sveltekit-superforms";
 
   const { data } = $props();
@@ -41,7 +42,7 @@
 </script>
 
 <svelte:head>
-  <title>{group.name} {m.settings().toLowerCase()}</title>
+  <title>{group.name} {m.settings().toLocaleLowerCase(getLocale())}</title>
 </svelte:head>
 
 <section>

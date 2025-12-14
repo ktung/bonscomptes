@@ -23,6 +23,8 @@
   "form_deletionDate": "Deletion date",
   "form_submit": "Enregistrer",
   "form_addExpense": "Ajouter",
+  "form_updateExpense": "Modifier",
+  "form_deleteExpense": "Supprimer",
   "form_split": "Répartition",
   "form_evenly": "Équitablement",
   "form_byAmount": "Par montant",
@@ -32,5 +34,10 @@
   "form_amount": "Montant",
   "name": "Nom",
   "date": "Date",
-  "addExpense": "Ajouter une dépense"
+  "addExpense": "Ajouter une dépense",
+  "markAsPaid": "Marquer comme payé",
+  "owned": "On vous doit ",
+  "owe": "Vous devez ",
+  "suggestedReimbursement_notice": "{debtor} doit à {creditor} {amount}",
+  "faq": "Foire aux questions"
 }

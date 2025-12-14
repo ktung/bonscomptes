@@ -1,21 +1,11 @@
 import { error, fail } from "@sveltejs/kit";
+import { settingsFormSchema } from "$lib/schemas/settings";
 import prisma from "$lib/server/prisma";
 import { logger } from "$lib/utils/logger";
 import { randomId } from "$lib/utils/randomid";
 import { message, superValidate } from "sveltekit-superforms";
 import { valibot } from "sveltekit-superforms/adapters";
-import * as v from "valibot";
 import type { Actions, PageServerLoad } from "./$types";
-
-const minDeletionDate = new Date();
-minDeletionDate.setMonth(minDeletionDate.getMonth() + 1);
-const formSchema = v.object({
-  name: v.pipe(v.string(), v.trim(), v.minLength(2)),
-  description: v.nullish(v.string()),
-  deletionDate: v.pipe(v.date(), v.minValue(minDeletionDate)),
-  participantIds: v.array(v.optional(v.string())),
-  participants: v.array(v.string())
-});
 
 export const load: PageServerLoad = async ({ params }) => {
   const groupId = params.groupId;
@@ -40,7 +30,7 @@ export const load: PageServerLoad = async ({ params }) => {
       participantIds: group.participants.map((p) => p.id),
       participants: group.participants.map((p) => p.name)
     },
-    valibot(formSchema)
+    valibot(settingsFormSchema)
   );
 
   return {
