@@ -65,8 +65,8 @@
         type="text"
         id="name"
         name="name"
-        bind:value={formData.name}
         placeholder="E.g. Drinks"
+        bind:value={formData.name}
         required />
       <label class="label" for="amount">{m.form_amount()}<span class="text-red-400">*</span></label>
       <input

@@ -23,6 +23,8 @@
   "form_deletionDate": "Deletion date",
   "form_submit": "Enregistrer",
   "form_addExpense": "Ajouter",
+  "form_updateExpense": "Modifier",
+  "form_deleteExpense": "Supprimer",
   "form_split": "Répartition",
   "form_evenly": "Équitablement",
   "form_byAmount": "Par montant",

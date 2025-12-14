@@ -1,25 +1,15 @@
+import type { expenseCreateSchema } from "$lib/schemas/expenses";
 import { shuffle } from "$lib/utils/list.util";
 import { logger } from "$lib/utils/logger";
 import * as v from "valibot";
 import { SplitMode } from "../../generated/prisma/enums";
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-const participantsSchema = v.pipe(
-  v.array(
-    v.object({
-      id: v.string(),
-      checked: v.boolean(),
-      share: v.pipe(v.number(), v.minValue(0.01))
-    })
-  ),
-  v.minLength(2)
-);
 export const computeExpenseSplitsTmp = (
   amount: number,
   splitMode: SplitMode,
   paidBy: string,
   isReimbursement: boolean,
-  participants: v.InferInput<typeof participantsSchema>
+  participants: v.InferInput<typeof expenseCreateSchema.entries.participants>
 ) => {
   const splitParticipantsIds = participants.map((p) => p.id);
   const splitParticipantShare = participants.map((p) => p.share);
@@ -108,8 +98,8 @@ const computeExpenseSplitsByAmount = (
   const totalSplit = participantsSplit
     .map((split) => split.share)
     .reduce((acc, cur) => acc + cur, 0);
-  if (expenseAmount !== totalSplit) {
-    logger.error(expenseAmount, totalSplit);
+  if ((isReimbursement && totalSplit != 0) || (!isReimbursement && expenseAmount !== totalSplit)) {
+    logger.error(participantsSplit, expenseAmount, totalSplit);
     throw Error("Total amount !== expense amount");
   }
   // if createReimbursement use createReimbursement remote ?

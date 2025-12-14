@@ -1,8 +1,9 @@
 import { error, redirect } from "@sveltejs/kit";
 import { command, form, getRequestEvent } from "$app/server";
+import { expenseCreateSchema } from "$lib/schemas/expenses";
 import { deleteById, expenseRepository } from "$lib/server/db/expense";
 import prisma from "$lib/server/prisma";
-import { computeExpenseSplits, computeExpenseSplitsTmp } from "$lib/services/expense.service";
+import { computeExpenseSplitsTmp } from "$lib/services/expense.service";
 import { logger } from "$lib/utils/logger";
 import { randomId } from "$lib/utils/randomid";
 import { parseSplitMode } from "$lib/utils/splitMode.util";
@@ -10,36 +11,7 @@ import * as v from "valibot";
 import { SplitMode } from "../../generated/prisma/enums";
 
 // TODO switch to form remote ?
-const createExpenseSchema = v.object({
-  name: v.string(),
-  amount: v.pipe(
-    v.number(),
-    v.transform((input) => input * 100),
-    v.minValue(1),
-    v.maxValue(99999999)
-  ),
-  paidBy: v.string(),
-  isReimbursement: v.boolean(),
-  splitMode: v.enum(SplitMode),
-  expenseDate: v.pipe(
-    v.string(),
-    v.transform((input) => {
-      const [year, month, day] = input.split("-").map(Number);
-      return new Date(year, month - 1, day);
-    })
-  ),
-  participants: v.pipe(
-    v.array(
-      v.object({
-        id: v.string(),
-        checked: v.boolean(),
-        share: v.pipe(v.number(), v.minValue(0.01), v.maxValue(999999.99))
-      })
-    ),
-    v.minLength(2)
-  )
-});
-export const createExpense = command(createExpenseSchema, async (formData) => {
+export const createExpense = command(expenseCreateSchema, async (formData) => {
   const { params } = getRequestEvent();
   const groupId = params.groupId;
   if (!groupId) {
@@ -126,9 +98,8 @@ const updateExpenseSchema = v.object({
   name: v.pipe(v.string(), v.nonEmpty()),
   amount: v.pipe(
     v.number(),
-    v.transform((n) => Math.round(n * 100)), // round ?
-    v.number()
-  ), // fixed 2 decimals
+    v.transform((input) => input * 100)
+  ),
   expenseDate: v.pipe(
     v.string(),
     v.transform((s) => new Date(s))
@@ -136,53 +107,36 @@ const updateExpenseSchema = v.object({
   isReimbursement: v.optional(v.boolean(), false),
   paidBy: v.pipe(v.string()),
   splitMode: v.pipe(v.string()),
-  splitParticipantIds: v.pipe(
-    v.array(v.string()),
-    v.filterItems((s) => s !== "")
-  ),
-  splitParticipantShare: v.pipe(
-    v.array(v.optional(v.number())),
-    v.filterItems((n) => n !== undefined)
+  participants: v.optional(
+    v.array(
+      v.object({
+        id: v.string(),
+        checked: v.optional(v.boolean(), false),
+        share: v.number()
+      })
+    ),
+    []
   )
 });
 export const updateExpense = form(
   updateExpenseSchema,
   async (
-    {
-      name,
-      amount,
-      expenseDate,
-      isReimbursement,
-      paidBy,
-      splitMode,
-      splitParticipantIds,
-      splitParticipantShare
-    },
+    { name, amount, expenseDate, isReimbursement, paidBy, splitMode, participants },
     invalid
   ) => {
-    console.log(
-      name,
-      amount,
-      expenseDate,
-      isReimbursement,
-      paidBy,
-      splitMode,
-      splitParticipantIds,
-      splitParticipantShare
-    );
+    console.log(name, amount, expenseDate, isReimbursement, paidBy, splitMode, participants);
     const splitMod = parseSplitMode(splitMode);
     if (isReimbursement && splitMod !== SplitMode.BY_AMOUNT) {
       invalid("reimbursement should be by amount");
     }
     const { params } = getRequestEvent();
 
-    const splits = computeExpenseSplits(
+    const splits = computeExpenseSplitsTmp(
       amount,
       splitMod,
       paidBy,
       isReimbursement,
-      splitParticipantIds,
-      splitParticipantShare
+      participants.filter((p) => p.checked)
     );
     const [, result] = await prisma.$transaction([
       prisma.expenseSplit.deleteMany({

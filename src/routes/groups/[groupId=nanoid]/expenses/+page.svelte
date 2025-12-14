@@ -9,7 +9,7 @@
 </script>
 
 <svelte:head>
-  <title>Group Name expenses</title>
+  <title>{group.name} {m.expenses()}</title>
 </svelte:head>
 
 <div>
