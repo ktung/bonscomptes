@@ -31,7 +31,7 @@
         return {
           id: p.id,
           checked: !!participantSplit,
-          share: participantSplit ? participantSplit.participantAmount / 100 : 0
+          share: participantSplit ? participantSplit.participantShare / 100 : 0
         };
       })
     );
