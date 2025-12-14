@@ -1,4 +1,4 @@
-import { error, redirect } from "@sveltejs/kit";
+import { error, invalid, redirect } from "@sveltejs/kit";
 import { command, form, getRequestEvent } from "$app/server";
 import { expenseCreateSchema } from "$lib/schemas/expenses";
 import { deleteById, expenseRepository } from "$lib/server/db/expense";
@@ -112,7 +112,7 @@ const updateExpenseSchema = v.object({
       v.object({
         id: v.string(),
         checked: v.optional(v.boolean(), false),
-        share: v.number()
+        share: v.optional(v.number(), 0)
       })
     ),
     []
@@ -122,12 +122,17 @@ export const updateExpense = form(
   updateExpenseSchema,
   async (
     { name, amount, expenseDate, isReimbursement, paidBy, splitMode, participants },
-    invalid
+    issue
   ) => {
     console.log(name, amount, expenseDate, isReimbursement, paidBy, splitMode, participants);
     const splitMod = parseSplitMode(splitMode);
+    if (splitMod !== SplitMode.EVENLY) {
+      if (participants.some((p) => p.checked && p.share <= 0)) {
+        invalid(issue.participants("Participant share should be > 0"));
+      }
+    }
     if (isReimbursement && splitMod !== SplitMode.BY_AMOUNT) {
-      invalid("reimbursement should be by amount");
+      invalid(issue.isReimbursement("reimbursement should be by amount"));
     }
     const { params } = getRequestEvent();
 
@@ -152,6 +157,7 @@ export const updateExpense = form(
           name: name,
           amount: amount,
           expenseDate: expenseDate,
+          isReimbursement: isReimbursement,
           splitMode: splitMod,
           paidBy: {
             connect: {

@@ -125,7 +125,7 @@
       <div>
         <label class="label" for="splitMode"
           >{m.form_split()}<span class="text-red-400">*</span>
-          {#each updateExpense.fields.isReimbursement.issues()! as issue, index (index)}
+          {#each updateExpense.fields.splitMode.issues()! as issue, index (index)}
             <p class="issue">{issue.message}</p>
           {/each}
         </label>
@@ -161,7 +161,7 @@
               <label for="split-participant-{participant.id}"
                 >{participants.find((p) => p.id === participant.id)?.name}</label>
             </div>
-            {#if updateExpense.fields.splitMode.value() != SplitMode.EVENLY}
+            {#if updateExpense.fields.splitMode.value() !== SplitMode.EVENLY}
               <input
                 class="input"
                 placeholder="1.00"
@@ -174,26 +174,6 @@
           </div>
         {/each}
       </fieldset>
-
-      <!-- <fieldset class="fieldset bg-base-200 border-base-300 rounded-box w-md border p-4">
-        {#each participants as participant, index (participant.id)}
-          <div>
-            <input
-              id="split-participant-{participant.id}"
-              {...updateExpense.fields.splitParticipantIds[index].as("text")}
-              value={participant.id}
-              checked={currentParticipants.includes(participant.id)} />
-            <label for="split-participant-{participant.id}">{participant.name}</label>
-            <input
-              {...updateExpense.fields.splitParticipantShare[index].as("number")}
-              class="input"
-              placeholder="1.00"
-              min="0"
-              max="999999.99"
-              step="0.01" />
-          </div>
-        {/each}
-      </fieldset> -->
 
       <button class="btn btn-primary w-fit">{m.form_updateExpense()}</button>
     </fieldset>
