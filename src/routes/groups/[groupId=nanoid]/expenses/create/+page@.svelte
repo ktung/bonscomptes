@@ -1,53 +1,26 @@
 <script lang="ts">
-  import { goto } from "$app/navigation";
-  import { resolve } from "$app/paths";
   import { m } from "$lib/paraglide/messages.js";
   import { createExpense } from "$lib/remote/expenses.remote.js";
+  import { onMount } from "svelte";
   import { SplitMode } from "../../../../../generated/prisma/enums.js";
 
   const { data } = $props();
   const group = data.group;
 
-  let formData = $state({
-    name: "",
-    amount: 0,
-    paidBy: group.participants[0].id, // or me
-    isReimbursement: false,
-    splitMode: SplitMode.EVENLY,
-    expenseDate: new Date().toISOString().split("T")[0],
-    participants: group.participants.map((p) => ({
-      id: p.id,
-      checked: true,
-      share: 1
-    }))
+  onMount(() => {
+    createExpense.fields.paidBy.set(group.participants[0].id);
+    createExpense.fields.splitMode.set(SplitMode.EVENLY);
+    createExpense.fields.expenseDate.set(new Date().toISOString().split("T")[0]);
+    createExpense.fields.participants.set(
+      group.participants.map((p) => {
+        return {
+          id: p.id,
+          checked: true,
+          share: 1
+        };
+      })
+    );
   });
-
-  function onChangeSplitMode(ev: Event) {
-    console.log(ev);
-  }
-
-  function toggleParticipant(
-    ev: Event & { currentTarget: EventTarget & HTMLInputElement },
-    participantId: string
-  ) {
-    formData.participants.find((p) => p.id === participantId)!.checked = ev.currentTarget.checked;
-  }
-
-  function onChangeParticipantShare(
-    ev: Event & { currentTarget: EventTarget & HTMLInputElement },
-    participantId: string
-  ) {
-    formData.participants.find((p) => p.id === participantId)!.share =
-      ev.currentTarget.valueAsNumber;
-  }
-
-  async function handleSubmit(ev: SubmitEvent) {
-    ev.preventDefault();
-    const result = await createExpense(formData);
-    if (result.success) {
-      goto(resolve("/groups/[groupId=nanoid]", { groupId: result.groupId }));
-    }
-  }
 </script>
 
 <svelte:head>
@@ -57,24 +30,36 @@
 <div class="rounded-box mx-auto w-fit">
   <h1 class="w-fit">{group.name}</h1>
 
-  <form method="POST" onsubmit={handleSubmit}>
+  <form {...createExpense} oninput={() => createExpense.validate()}>
     <fieldset class="fieldset bg-base-200 border-base-300 border p-4">
-      <label class="label" for="name">{m.name()}<span class="text-red-400">*</span></label>
+      {#each createExpense.fields.allIssues()! as issue, index (index)}
+        <p class="issue">{issue.message}</p>
+      {/each}
+
+      <label class="label" for="name"
+        >{m.name()}<span class="text-red-400">*</span>
+        {#each createExpense.fields.name.issues()! as issue, index (index)}
+          <p class="issue">{issue.message}</p>
+        {/each}
+      </label>
       <input
         class="input w-auto"
         type="text"
         id="name"
-        name="name"
+        {...createExpense.fields.name.as("text")}
         placeholder="E.g. Drinks"
-        bind:value={formData.name}
         required />
-      <label class="label" for="amount">{m.form_amount()}<span class="text-red-400">*</span></label>
+
+      <label class="label" for="amount"
+        >{m.form_amount()}<span class="text-red-400">*</span>
+        {#each createExpense.fields.amount.issues()! as issue, index (index)}
+          <p class="issue">{issue.message}</p>
+        {/each}
+      </label>
       <input
         class="input w-auto"
-        type="number"
         id="amount"
-        name="amount"
-        bind:value={formData.amount}
+        {...createExpense.fields.amount.as("number")}
         placeholder="1.00"
         min="0"
         max="999999.99"
@@ -83,44 +68,51 @@
 
       <div class="w-fit">
         <label class="label" for="paidBy"
-          >{m.form_paidBy()}<span class="text-red-400">*</span></label>
+          >{m.form_paidBy()}<span class="text-red-400">*</span>
+          {#each createExpense.fields.paidBy.issues()! as issue, index (index)}
+            <p class="issue">{issue.message}</p>
+          {/each}
+        </label>
         <select
           class="select w-auto"
-          name="paidBy"
+          {...createExpense.fields.paidBy.as("select")}
           id="paidBy"
-          bind:value={formData.paidBy}
           required>
           {#each group.participants as participant (participant.id)}
             <option value={participant.id}>{participant.name}</option>
           {/each}
         </select>
-        <label class="label" for="expenseDate">{m.date()}<span class="text-red-400">*</span></label>
+        <label class="label" for="expenseDate"
+          >{m.date()}<span class="text-red-400">*</span>
+          {#each createExpense.fields.expenseDate.issues()! as issue, index (index)}
+            <p class="issue">{issue.message}</p>
+          {/each}
+        </label>
         <input
           class="input w-auto"
-          type="date"
           id="expenseDate"
-          name="expenseDate"
-          bind:value={formData.expenseDate}
+          {...createExpense.fields.expenseDate.as("date")}
           required />
       </div>
 
       <label class="label" for="isReimbursement"
-        >isReimbursement<span class="text-red-400">*</span></label>
-      <input
-        type="checkbox"
-        name="isReimbursement"
-        id="isReimbursement"
-        bind:checked={formData.isReimbursement} />
-
+        >isReimbursement<span class="text-red-400">*</span>
+        {#each createExpense.fields.isReimbursement.issues()! as issue, index (index)}
+          <p class="issue">{issue.message}</p>
+        {/each}
+      </label>
+      <input id="isReimbursement" {...createExpense.fields.isReimbursement.as("checkbox")} />
       <div>
         <label class="label" for="splitMode"
-          >{m.form_split()}<span class="text-red-400">*</span></label>
+          >{m.form_split()}<span class="text-red-400">*</span>
+          {#each createExpense.fields.splitMode.issues()! as issue, index (index)}
+            <p class="issue">{issue.message}</p>
+          {/each}
+        </label>
         <select
           class="select w-auto"
-          name="splitMode"
           id="splitMode"
-          onchange={onChangeSplitMode}
-          bind:value={formData.splitMode}>
+          {...createExpense.fields.splitMode.as("select")}>
           <option value={SplitMode.EVENLY}>{m.form_evenly()}</option>
           <option value={SplitMode.BY_AMOUNT}>{m.form_byAmount()}</option>
           <option value={SplitMode.BY_PERCENTAGE}>{m.form_byPercentage()}</option>
@@ -129,28 +121,28 @@
       </div>
 
       <fieldset class="fieldset bg-base-200 border-base-300 rounded-box border p-4">
-        {#each group.participants as participant (participant.id)}
+        {#each createExpense.fields.participants.issues()! as issue, index (index)}
+          <p class="issue">{issue.message}</p>
+        {/each}
+        {#each createExpense.fields.participants.value() as participant, index (participant.id)}
           <div class="grid grid-cols-2">
             <div>
               <input
-                type="checkbox"
-                id="split-participant-{participant.id}"
-                name="split-participant-ids"
-                checked={formData.participants.find((p) => p.id === participant.id)?.checked}
-                onchange={(ev) => toggleParticipant(ev, participant.id)} />
-              <label for="split-participant-{participant.id}">{participant.name}</label>
-            </div>
-            {#if formData.splitMode != SplitMode.EVENLY}
+                {...createExpense.fields.participants[index].id.as("hidden", participant.id)} />
               <input
-                type="number"
+                id="split-participant-{participant.id}"
+                {...createExpense.fields.participants[index].checked.as("checkbox")} />
+              <label for="split-participant-{participant.id}"
+                >{group.participants.find((p) => p.id === participant.id)?.name}</label>
+            </div>
+            {#if createExpense.fields.splitMode.value() != SplitMode.EVENLY}
+              <input
                 class="input"
-                name="splitParticipantShare"
                 placeholder="1.00"
                 min="0"
                 max="999999.99"
                 step="0.01"
-                value={formData.participants.find((p) => p.id === participant.id)?.share}
-                oninput={(ev) => onChangeParticipantShare(ev, participant.id)} />
+                {...createExpense.fields.participants[index].share.as("number")} />
             {/if}
           </div>
         {/each}

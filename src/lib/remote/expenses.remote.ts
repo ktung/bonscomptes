@@ -1,6 +1,7 @@
 import { error, invalid, redirect } from "@sveltejs/kit";
+import { resolve } from "$app/paths";
 import { command, form, getRequestEvent } from "$app/server";
-import { expenseCreateSchema } from "$lib/schemas/expenses";
+import { expenseCreateSchema, expenseUpdateSchema } from "$lib/schemas/expenses";
 import { deleteById, expenseRepository } from "$lib/server/db/expense";
 import prisma from "$lib/server/prisma";
 import { computeExpenseSplitsTmp } from "$lib/services/expense.service";
@@ -10,8 +11,7 @@ import { parseSplitMode } from "$lib/utils/splitMode.util";
 import * as v from "valibot";
 import { SplitMode } from "../../generated/prisma/enums";
 
-// TODO switch to form remote ?
-export const createExpense = command(expenseCreateSchema, async (formData) => {
+export const createExpense = form(expenseCreateSchema, async (formData) => {
   const { params } = getRequestEvent();
   const groupId = params.groupId;
   if (!groupId) {
@@ -37,10 +37,9 @@ export const createExpense = command(expenseCreateSchema, async (formData) => {
   );
 
   const result = await expenseRepository.create(groupId, formData, expenseSplits.splits);
-  return {
-    success: true,
-    groupId: result.groupId
-  };
+  if (result) {
+    redirect(303, resolve("/groups/[groupId=nanoid]", { groupId: result.groupId }));
+  }
 });
 
 const deleteExpenseSchema = v.string();
@@ -94,85 +93,54 @@ export const createReimbursement = command(createReimbursementSchema, async (dat
   return { success: true };
 });
 
-const updateExpenseSchema = v.object({
-  name: v.pipe(v.string(), v.nonEmpty()),
-  amount: v.pipe(
-    v.number(),
-    v.transform((input) => input * 100)
-  ),
-  expenseDate: v.pipe(
-    v.string(),
-    v.transform((s) => new Date(s))
-  ),
-  isReimbursement: v.optional(v.boolean(), false),
-  paidBy: v.pipe(v.string()),
-  splitMode: v.pipe(v.string()),
-  participants: v.optional(
-    v.array(
-      v.object({
-        id: v.string(),
-        checked: v.optional(v.boolean(), false),
-        share: v.optional(v.number(), 0)
-      })
-    ),
-    []
-  )
-});
-export const updateExpense = form(
-  updateExpenseSchema,
-  async (
-    { name, amount, expenseDate, isReimbursement, paidBy, splitMode, participants },
-    issue
-  ) => {
-    console.log(name, amount, expenseDate, isReimbursement, paidBy, splitMode, participants);
-    const splitMod = parseSplitMode(splitMode);
-    if (splitMod !== SplitMode.EVENLY) {
-      if (participants.some((p) => p.checked && p.share <= 0)) {
-        invalid(issue.participants("Participant share should be > 0"));
-      }
+export const updateExpense = form(expenseUpdateSchema, async (formData, issue) => {
+  const splitMode = parseSplitMode(formData.splitMode);
+  if (splitMode !== SplitMode.EVENLY) {
+    if (formData.participants.some((p) => p.checked && p.share <= 0)) {
+      invalid(issue.participants("Participant share should be > 0"));
     }
-    if (isReimbursement && splitMod !== SplitMode.BY_AMOUNT) {
-      invalid(issue.isReimbursement("reimbursement should be by amount"));
-    }
-    const { params } = getRequestEvent();
+  }
+  if (formData.isReimbursement && splitMode !== SplitMode.BY_AMOUNT) {
+    invalid(issue.isReimbursement("reimbursement should be by amount"));
+  }
+  const { params } = getRequestEvent();
 
-    const splits = computeExpenseSplitsTmp(
-      amount,
-      splitMod,
-      paidBy,
-      isReimbursement,
-      participants.filter((p) => p.checked)
-    );
-    const [, result] = await prisma.$transaction([
-      prisma.expenseSplit.deleteMany({
-        where: {
-          expenseId: params.expenseId
-        }
-      }),
-      prisma.expense.update({
-        where: {
-          id: params.expenseId
+  const splits = computeExpenseSplitsTmp(
+    formData.amount,
+    splitMode,
+    formData.paidBy,
+    formData.isReimbursement,
+    formData.participants.filter((p) => p.checked)
+  );
+  const [, result] = await prisma.$transaction([
+    prisma.expenseSplit.deleteMany({
+      where: {
+        expenseId: params.expenseId
+      }
+    }),
+    prisma.expense.update({
+      where: {
+        id: params.expenseId
+      },
+      data: {
+        name: formData.name,
+        amount: formData.amount,
+        expenseDate: formData.expenseDate,
+        isReimbursement: formData.isReimbursement,
+        splitMode: splitMode,
+        paidBy: {
+          connect: {
+            id: formData.paidBy
+          }
         },
-        data: {
-          name: name,
-          amount: amount,
-          expenseDate: expenseDate,
-          isReimbursement: isReimbursement,
-          splitMode: splitMod,
-          paidBy: {
-            connect: {
-              id: paidBy
-            }
-          },
-          expenseSplits: {
-            createMany: {
-              data: splits.splits
-            }
+        expenseSplits: {
+          createMany: {
+            data: splits.splits
           }
         }
-      })
-    ]);
+      }
+    })
+  ]);
 
-    redirect(303, `/groups/${result.groupId}`);
-  }
-);
+  redirect(303, `/groups/${result.groupId}`);
+});

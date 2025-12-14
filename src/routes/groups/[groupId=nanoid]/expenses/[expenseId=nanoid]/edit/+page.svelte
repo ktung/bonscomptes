@@ -121,7 +121,6 @@
         {/each}
       </label>
       <input id="isReimbursement" {...updateExpense.fields.isReimbursement.as("checkbox")} />
-
       <div>
         <label class="label" for="splitMode"
           >{m.form_split()}<span class="text-red-400">*</span>
@@ -131,8 +130,8 @@
         </label>
         <select
           class="select w-auto"
-          {...updateExpense.fields.splitMode.as("select")}
-          id="splitMode">
+          id="splitMode"
+          {...updateExpense.fields.splitMode.as("select")}>
           <option value={SplitMode.EVENLY}>{m.form_evenly()}</option>
           <option value={SplitMode.BY_AMOUNT}>{m.form_byAmount()}</option>
           <option value={SplitMode.BY_PERCENTAGE}>{m.form_byPercentage()}</option>
@@ -141,23 +140,17 @@
       </div>
 
       <fieldset class="fieldset bg-base-200 border-base-300 rounded-box border p-4">
+        {#each updateExpense.fields.participants.issues()! as issue, index (index)}
+          <p class="issue">{issue.message}</p>
+        {/each}
         {#each updateExpense.fields.participants.value() as participant, index (participant.id)}
           <div class="grid grid-cols-2">
             <div>
-              <!-- <input
-                type="checkbox"
-                id="split-participant-{participant.id}"
-                name="split-participant-ids"
-                checked={formData.participants.find((p) => p.id === participant.id)?.checked}
-                onchange={(ev) => toggleParticipant(ev, participant.id)} /> -->
               <input
                 {...updateExpense.fields.participants[index].id.as("hidden", participant.id)} />
               <input
                 id="split-participant-{participant.id}"
                 {...updateExpense.fields.participants[index].checked.as("checkbox")} />
-              <!-- name="split-participant-ids" -->
-              <!-- checked={formData.participants.find((p) => p.id === participant.id)?.checked} -->
-              <!-- onchange={(ev) => toggleParticipant(ev, participant.id)} -->
               <label for="split-participant-{participant.id}"
                 >{participants.find((p) => p.id === participant.id)?.name}</label>
             </div>
