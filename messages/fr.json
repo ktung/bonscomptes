@@ -40,5 +40,6 @@
   "owe": "Vous devez ",
   "suggestedReimbursement_notice": "{debtor} doit à {creditor} {amount}",
   "faq": "Foire aux questions",
-  "transfer": "Transfert"
+  "transfer": "Transfert",
+  "transferredTo": "Transferé à"
 }

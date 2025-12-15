@@ -11,6 +11,8 @@
   const expense = data.expense;
   const participants = expense.group.participants;
 
+  let transferedTo = $state("");
+
   async function onClickDelete() {
     const result = await deleteExpense(data.expenseId);
     if (result.success) {
@@ -21,9 +23,12 @@
   }
 
   onMount(() => {
+    updateExpense.fields.name.set(expense.name);
+    updateExpense.fields.amount.set(expense.amount);
     updateExpense.fields.isReimbursement.set(expense.isReimbursement ? "true" : "false");
     updateExpense.fields.paidBy.set(expense.paidById);
     updateExpense.fields.splitMode.set(expense.splitMode);
+    updateExpense.fields.expenseDate.set(expense.expenseDate.toISOString().slice(0, 10));
     updateExpense.fields.participants.set(
       participants.map((p) => {
         const participantSplit = expense.expenseSplits.find((s) => s.participantId === p.id);
@@ -35,7 +40,25 @@
         };
       })
     );
+
+    if (expense.isReimbursement) {
+      transferedTo =
+        expense.expenseSplits.find((s) => s.participantId !== expense.paidById)?.participantId ??
+        "";
+    }
   });
+
+  function updateTransferParticipants() {
+    updateExpense.fields.participants.set(
+      participants.map((p) => {
+        return {
+          id: p.id,
+          checked: p.id === updateExpense.fields.paidBy.value() || p.id === transferedTo,
+          share: 0
+        };
+      })
+    );
+  }
 </script>
 
 <svelte:head>
@@ -55,6 +78,7 @@
         <input
           class="join-item btn"
           {...updateExpense.fields.isReimbursement.as("radio", "true")}
+          onclick={() => updateExpense.fields.splitMode.set(SplitMode.BY_AMOUNT)}
           aria-label={m.transfer()} />
       </div>
       {#each updateExpense.fields.allIssues()! as issue, index (index)}
@@ -73,7 +97,6 @@
         id="name"
         {...updateExpense.fields.name.as("text")}
         placeholder="E.g. Drinks"
-        value={expense.name}
         required />
 
       <label class="label" for="amount"
@@ -87,7 +110,6 @@
         id="amount"
         {...updateExpense.fields.amount.as("number")}
         placeholder="1.00"
-        value={expense.amount}
         min="0"
         max="999999.99"
         step="0.01"
@@ -103,6 +125,7 @@
         <select
           class="select w-auto"
           {...updateExpense.fields.paidBy.as("select")}
+          onchange={updateTransferParticipants}
           id="paidBy"
           required>
           {#each participants as participant (participant.id)}
@@ -120,11 +143,12 @@
           class="input w-auto"
           id="expenseDate"
           {...updateExpense.fields.expenseDate.as("date")}
-          value={expense.expenseDate.toISOString().slice(0, 10)}
           required />
       </div>
 
-      <div>
+      <fieldset
+        class="fieldset bg-base-200 border-base-300 rounded-box border p-4"
+        class:hidden={updateExpense.fields.isReimbursement.value() === "true"}>
         <label class="label" for="splitMode"
           >{m.form_split()}<span class="text-red-400">*</span>
           {#each updateExpense.fields.splitMode.issues()! as issue, index (index)}
@@ -140,9 +164,7 @@
           <option value={SplitMode.BY_PERCENTAGE}>{m.form_byPercentage()}</option>
           <option value={SplitMode.BY_SHARES}>{m.form_byShares()}</option>
         </select>
-      </div>
 
-      <fieldset class="fieldset bg-base-200 border-base-300 rounded-box border p-4">
         {#each updateExpense.fields.participants.issues()! as issue, index (index)}
           <p class="issue">{issue.message}</p>
         {/each}
@@ -170,6 +192,22 @@
           </div>
         {/each}
       </fieldset>
+      {#if updateExpense.fields.isReimbursement.value() === "true"}
+        <label class="label" for="participants"
+          >{m.transferredTo()}<span class="text-red-400">*</span></label>
+        <select
+          class="select w-auto"
+          id="participants"
+          bind:value={transferedTo}
+          onchange={updateTransferParticipants}>
+          {#each updateExpense.fields.participants.value() as participant (participant.id)}
+            {#if participant.id !== updateExpense.fields.paidBy.value()}
+              <option value={participant.id}
+                >{participants.find((p) => p.id === participant.id)?.name}</option>
+            {/if}
+          {/each}
+        </select>
+      {/if}
 
       <button class="btn btn-primary w-fit">{m.form_updateExpense()}</button>
     </fieldset>
