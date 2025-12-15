@@ -94,8 +94,9 @@ export const createReimbursement = command(createReimbursementSchema, async (dat
 });
 
 export const updateExpense = form(expenseUpdateSchema, async (formData, issue) => {
+  logger.info(formData);
   const splitMode = parseSplitMode(formData.splitMode);
-  if (splitMode !== SplitMode.EVENLY) {
+  if (!formData.isReimbursement && splitMode !== SplitMode.EVENLY) {
     if (formData.participants.some((p) => p.checked && p.share <= 0)) {
       invalid(issue.participants("Participant share should be > 0"));
     }

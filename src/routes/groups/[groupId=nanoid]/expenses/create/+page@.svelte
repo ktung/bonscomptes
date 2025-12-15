@@ -6,13 +6,17 @@
 
   const { data } = $props();
   const group = data.group;
+  const participants = group.participants;
+
+  let transferedTo = $state("");
 
   onMount(() => {
-    createExpense.fields.paidBy.set(group.participants[0].id);
+    createExpense.fields.isReimbursement.set("false");
+    createExpense.fields.paidBy.set(participants[0].id);
     createExpense.fields.splitMode.set(SplitMode.EVENLY);
     createExpense.fields.expenseDate.set(new Date().toISOString().split("T")[0]);
     createExpense.fields.participants.set(
-      group.participants.map((p) => {
+      participants.map((p) => {
         return {
           id: p.id,
           checked: true,
@@ -21,6 +25,18 @@
       })
     );
   });
+
+  function updateTransferParticipants() {
+    createExpense.fields.participants.set(
+      participants.map((p) => {
+        return {
+          id: p.id,
+          checked: p.id === createExpense.fields.paidBy.value() || p.id === transferedTo,
+          share: 0
+        };
+      })
+    );
+  }
 </script>
 
 <svelte:head>
@@ -32,6 +48,17 @@
 
   <form {...createExpense} oninput={() => createExpense.validate()}>
     <fieldset class="fieldset bg-base-200 border-base-300 border p-4">
+      <div class="join join-vertical lg:join-horizontal">
+        <input
+          class="join-item btn"
+          {...createExpense.fields.isReimbursement.as("radio", "false")}
+          aria-label={m.expenses()} />
+        <input
+          class="join-item btn"
+          {...createExpense.fields.isReimbursement.as("radio", "true")}
+          onclick={() => createExpense.fields.splitMode.set(SplitMode.BY_AMOUNT)}
+          aria-label={m.transfer()} />
+      </div>
       {#each createExpense.fields.allIssues()! as issue, index (index)}
         <p class="issue">{issue.message}</p>
       {/each}
@@ -76,9 +103,10 @@
         <select
           class="select w-auto"
           {...createExpense.fields.paidBy.as("select")}
+          onchange={updateTransferParticipants}
           id="paidBy"
           required>
-          {#each group.participants as participant (participant.id)}
+          {#each participants as participant (participant.id)}
             <option value={participant.id}>{participant.name}</option>
           {/each}
         </select>
@@ -95,14 +123,9 @@
           required />
       </div>
 
-      <label class="label" for="isReimbursement"
-        >isReimbursement<span class="text-red-400">*</span>
-        {#each createExpense.fields.isReimbursement.issues()! as issue, index (index)}
-          <p class="issue">{issue.message}</p>
-        {/each}
-      </label>
-      <input id="isReimbursement" {...createExpense.fields.isReimbursement.as("checkbox")} />
-      <div>
+      <fieldset
+        class="fieldset bg-base-200 border-base-300 rounded-box border p-4"
+        class:hidden={createExpense.fields.isReimbursement.value() === "true"}>
         <label class="label" for="splitMode"
           >{m.form_split()}<span class="text-red-400">*</span>
           {#each createExpense.fields.splitMode.issues()! as issue, index (index)}
@@ -118,9 +141,7 @@
           <option value={SplitMode.BY_PERCENTAGE}>{m.form_byPercentage()}</option>
           <option value={SplitMode.BY_SHARES}>{m.form_byShares()}</option>
         </select>
-      </div>
 
-      <fieldset class="fieldset bg-base-200 border-base-300 rounded-box border p-4">
         {#each createExpense.fields.participants.issues()! as issue, index (index)}
           <p class="issue">{issue.message}</p>
         {/each}
@@ -133,7 +154,7 @@
                 id="split-participant-{participant.id}"
                 {...createExpense.fields.participants[index].checked.as("checkbox")} />
               <label for="split-participant-{participant.id}"
-                >{group.participants.find((p) => p.id === participant.id)?.name}</label>
+                >{participants.find((p) => p.id === participant.id)?.name}</label>
             </div>
             {#if createExpense.fields.splitMode.value() != SplitMode.EVENLY}
               <input
@@ -147,6 +168,22 @@
           </div>
         {/each}
       </fieldset>
+      {#if createExpense.fields.isReimbursement.value() === "true"}
+        <label class="label" for="participants"
+          >{m.transferredTo()}<span class="text-red-400">*</span></label>
+        <select
+          class="select w-auto"
+          id="participants"
+          bind:value={transferedTo}
+          onchange={updateTransferParticipants}>
+          {#each createExpense.fields.participants.value() as participant (participant.id)}
+            {#if participant.id !== createExpense.fields.paidBy.value()}
+              <option value={participant.id}
+                >{participants.find((p) => p.id === participant.id)?.name}</option>
+            {/if}
+          {/each}
+        </select>
+      {/if}
 
       <button class="btn btn-primary">{m.form_addExpense()}</button>
     </fieldset>

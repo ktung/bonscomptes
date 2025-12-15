@@ -39,5 +39,7 @@
   "owned": "You are owed ",
   "owe": "You owe ",
   "suggestedReimbursement_notice": "{debtor} owes {creditor} {amount}",
-  "faq": "Frequently asked questions"
+  "faq": "Frequently asked questions",
+  "transfer": "Transfer",
+  "transferredTo": "Transferred to"
 }
