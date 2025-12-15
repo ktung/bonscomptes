@@ -84,7 +84,7 @@ jobs:
           E2E_TEST_URL: "https://bonscomptes-git-${{env.SANITIZED_REF}}-ktungs-projects.vercel.app/"
           VERCEL_PROTECTION_BYPASS: ${{ secrets.VERCEL_PROTECTION_BYPASS }}
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: e2e-reports
           path: |
