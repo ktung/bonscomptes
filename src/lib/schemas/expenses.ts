@@ -26,7 +26,7 @@ export const expenseCreateSchema = v.object({
     v.array(
       v.object({
         id: v.string(),
-        checked: v.boolean(),
+        checked: v.optional(v.boolean(), false),
         // share: v.pipe(v.number(), v.minValue(0.01), v.maxValue(999999.99))
         share: v.optional(v.number(), 0)
       })
