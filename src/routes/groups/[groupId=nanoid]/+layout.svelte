@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Download } from "@lucide/svelte";
   import { browser } from "$app/environment";
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
@@ -23,7 +24,13 @@
     <DeletionAlert deletionDate={group.deletionDate} />
 
     <h1>{group.name}</h1>
-    <CopiableText text="{page.url.origin}/groups/{group.id}" />
+    <div>
+      <CopiableText text="{page.url.origin}/groups/{group.id}" />
+      <div class="inline-block align-middle">
+        <a href={resolve("/groups/[groupId=nanoid]/export/csv", { groupId: group.id })}
+          ><Download /></a>
+      </div>
+    </div>
   </section>
 
   {#if !activeUser && page.url.pathname !== resolve( "/groups/[groupId=nanoid]/settings", { groupId: group.id } )}

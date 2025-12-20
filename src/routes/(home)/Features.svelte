@@ -21,17 +21,17 @@
     <div class="card bg-base-100 card-border border-base-300 w-full p-4">
       Web responsible, compatible with mobile (mobile first design)
     </div>
+    <div class="card bg-base-100 card-border border-base-300 w-full p-4">
+      {m.features_exportcsv()}
+    </div>
+    <div class="card bg-base-100 card-border border-base-300 inactive w-full p-4">
+      {m.features_activity_timeline()}
+    </div>
     <div class="card bg-base-100 card-border border-base-300 inactive w-full p-4">
       {m.features_multicurrency()}
     </div>
     <div class="card bg-base-100 card-border border-base-300 inactive w-full p-4">
       {m.features_attachments()}
-    </div>
-    <div class="card bg-base-100 card-border border-base-300 inactive w-full p-4">
-      {m.features_exportcsv()}
-    </div>
-    <div class="card bg-base-100 card-border border-base-300 inactive w-full p-4">
-      {m.features_activity_timeline()}
     </div>
   </div>
 </section>

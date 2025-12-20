@@ -20,7 +20,7 @@
 <div
   class:tooltip={copyFeedback}
   class:tooltip-open={copyFeedback}
-  class="break-all"
+  class="inline-block break-all"
   data-tip="Copied!">
   <button class="btn" onclick={copyInviteLink}>{text}</button>
 </div>
