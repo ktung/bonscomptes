@@ -11,7 +11,7 @@
 
 <section>
   <form>
-    <select bind:value={selectedUser}>
+    <select class="select w-auto" bind:value={selectedUser}>
       {#each await getParticipants(groupId) as participant (participant.id)}
         <option value={participant.id}>{participant.name}</option>
       {/each}
