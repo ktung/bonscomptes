@@ -17,7 +17,7 @@ jobs:
   unit-test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v6
       - &step-setup-pnpm
         name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -42,7 +42,7 @@ jobs:
     needs: unit-test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v6
       - *step-setup-pnpm
       - *step-setup-node
       - *step-install-dependencies
@@ -65,7 +65,7 @@ jobs:
       image: mcr.microsoft.com/playwright:v1.55.0-noble
       options: --user 1001
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v6
       - *step-setup-pnpm
       - *step-setup-node
       - *step-install-dependencies
